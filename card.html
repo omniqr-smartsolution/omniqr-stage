@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniQR • FolioID — Digital Card</title>
+  <style>
+    :root { --bg:#0b192c; --card:#142842; --border:#243b5a; --accent:#00adb5; --teal:#5eead4; --text:#fff; --muted:#9fb0c7; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+    body { background:var(--bg); color:var(--text); min-height:100vh; display:flex; justify-content:center; padding:20px 14px 48px; }
+    .app { width:100%; max-width:440px; }
+    .top-nav { display:flex; justify-content:space-between; margin-bottom:12px; font-size:12px; }
+    .top-nav a { color:var(--teal); text-decoration:none; font-weight:700; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px; }
+    .name { font-size:21px; font-weight:800; }
+    .role { color:var(--teal); font-size:13px; margin-top:4px; }
+    .tag { font-size:11.5px; color:var(--muted); margin-top:8px; }
+    .actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:16px; }
+    .btn { padding:11px; border-radius:10px; border:none; background:var(--accent); color:#06131a; font-weight:800; font-size:13px; cursor:pointer; text-decoration:none; text-align:center; }
+    .btn-ghost { background:transparent; color:var(--teal); border:1px solid var(--border); }
+    .meta { margin-top:14px; font-size:12.5px; color:#cbd5e1; display:grid; gap:6px; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <nav class="top-nav">
+      <a href="index.html">← Hub</a>
+      <a href="login.html" id="actLink">Owner Login</a>
+    </nav>
+    <section class="card">
+      <div class="name" id="cName">OmniQR Member</div>
+      <div class="role" id="cRole">FolioID Digital Card</div>
+      <div class="tag" id="cTag">OMN-CRD-001</div>
+      <div class="meta" id="cMeta"></div>
+      <div class="actions">
+        <button class="btn" id="vcfBtn" type="button">Save Contact (.vcf)</button>
+        <a class="btn btn-ghost" id="revLink" href="review.html?tag=OMN-REV-001">Leave Review</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script>
+    const CFG = window.OMNIQR_CONFIG;
+    const API_URL = CFG.API_URL;
+    const params = new URLSearchParams(window.location.search);
+    const rawParam = params.get("tag");
+    const tag = rawParam
+      ? CFG.normalizeTag(rawParam, { expectedCategory: "CRD", allowDefaultNumber: false })
+      : "OMN-CRD-001";
+
+    document.getElementById("cTag").textContent = tag || "Invalid Card Tag";
+    document.getElementById("actLink").href = "login.html";
+
+    let profile = { owner: "OmniQR Member", role: "FolioID Digital Card", phone: "", email: "", website: "" };
+
+    function appendMetaLine(parent, text) {
+      const row = document.createElement("div");
+      row.textContent = text;
+      parent.appendChild(row);
+    }
+
+    if (tag) {
+      (async () => {
+        try {
+          const res = await fetch(`${API_URL}?tag=${encodeURIComponent(tag)}`, { cache: "no-store" });
+          if (!res.ok) return;
+          const d = await res.json();
+          if (d && d.ok !== false && d.found && d.profile) {
+            profile = { ...profile, ...d.profile };
+            document.getElementById("cName").textContent = profile.owner || profile.name || "OmniQR Member";
+            document.getElementById("cRole").textContent = profile.role || "FolioID Digital Card";
+            const meta = document.getElementById("cMeta");
+            meta.textContent = "";
+            if (profile.phone) appendMetaLine(meta, `📞 ${profile.phone}`);
+            if (profile.email) appendMetaLine(meta, `✉️ ${profile.email}`);
+            if (profile.website && CFG.isSafeHttpsUrl(profile.website)) {
+              const row = document.createElement("div");
+              const link = document.createElement("a");
+              link.href = profile.website;
+              link.target = "_blank";
+              link.rel = "noopener noreferrer";
+              link.style.color = "var(--teal)";
+              link.textContent = `🌐 ${profile.website}`;
+              row.appendChild(link);
+              meta.appendChild(row);
+            } else if (profile.website) {
+              appendMetaLine(meta, `🌐 ${profile.website}`);
+            }
+          }
+        } catch (_) {}
+      })();
+    }
+
+    document.getElementById("vcfBtn").addEventListener("click", () => {
+      if (!tag) return;
+      const vcf = [
+        "BEGIN:VCARD", "VERSION:3.0",
+        `FN:${profile.owner || "OmniQR Member"}`,
+        `TITLE:${profile.role || ""}`,
+        profile.phone ? `TEL;TYPE=CELL:${profile.phone}` : "",
+        profile.email ? `EMAIL:${profile.email}` : "",
+        profile.website ? `URL:${profile.website}` : "",
+        "END:VCARD"
+      ].filter(Boolean).join("\n");
+      const blob = new Blob([vcf], { type: "text/vcard" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${tag}.vcf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Legal &amp; Privacy — OmniQR Live</title>
+  <meta name="description" content="Plain-language privacy policy, masked relay disclosure, 10-minute cooldown rules, Email OTP terms, and bulk order contact for OmniQR Live." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Apply persisted theme before first paint to prevent flash -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("omniqr_theme");
+        if (saved === "night") {
+          document.documentElement.setAttribute("data-theme", "night");
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    /* ============================================================
+       Design Tokens (Identical to index.html)
+       ============================================================ */
+    :root {
+      --bg: #f6f3ec;
+      --surface: #fffdf9;
+      --surface-2: #efeae0;
+      --border: #ddd6c9;
+      --ink: #0f1e2e;
+      --muted: #516273;
+      --teal: #0f766e;
+      --teal-hover: #0d665f;
+      --teal-text: #0f766e;
+      --teal-soft: rgba(15, 118, 110, 0.09);
+      --on-teal: #ffffff;
+      --info-bg: rgba(15, 118, 110, 0.12);
+      --info-border: #0f766e;
+      --success-bg: rgba(21, 128, 61, 0.12);
+      --success-border: #15803d;
+      --warning-bg: rgba(180, 83, 9, 0.13);
+      --warning-border: #b45309;
+      --error-bg: rgba(185, 28, 28, 0.13);
+      --error-border: #b91c1c;
+      --radius: 12px;
+      --radius-sm: 9px;
+      --max-w: 980px;
+      --shadow-xs: 0 1px 2px rgba(15, 30, 46, 0.04);
+      --header-bg: rgba(246, 243, 236, 0.92);
+      --header-h: 64px;
+    }
+
+    [data-theme="night"] {
+      --bg: #070f1a;
+      --surface: #0e1b2d;
+      --surface-2: #13233a;
+      --border: #20324b;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --teal: #14b8a6;
+      --teal-hover: #2dd4bf;
+      --teal-text: #5eead4;
+      --teal-soft: rgba(20, 184, 166, 0.14);
+      --on-teal: #042f2e;
+      --info-bg: rgba(20, 184, 166, 0.16);
+      --info-border: #5eead4;
+      --success-bg: rgba(34, 197, 94, 0.16);
+      --success-border: #4ade80;
+      --warning-bg: rgba(245, 158, 11, 0.16);
+      --warning-border: #fbbf24;
+      --error-bg: rgba(248, 113, 113, 0.16);
+      --error-border: #f87171;
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --header-bg: rgba(7, 15, 26, 0.9);
+    }
+
+    /* ============================================================
+       Reset & Base
+       ============================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, select {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--teal-text);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .pill-subtle {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background-color: var(--surface-2);
+      color: var(--muted);
+    }
+
+    /* ============================================================
+       Buttons & Links (44px+ touch targets)
+       ============================================================ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--teal);
+      color: var(--on-teal);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--teal-hover);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .link-plain {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+      transition: color 0.16s ease;
+    }
+
+    .link-plain:hover {
+      color: var(--ink);
+    }
+
+    /* ============================================================
+       Header (Single-line Sticky, Identical to index.html)
+       ============================================================ */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: var(--header-bg);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: var(--header-h);
+    }
+
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .wordmark-tagline {
+      font-weight: 500;
+      color: var(--teal-text);
+      font-size: 13px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .desktop-nav {
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--ink);
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .icon-btn:hover {
+      background-color: var(--surface-2);
+    }
+
+    .mobile-menu-btn {
+      display: inline-flex;
+    }
+
+    .mobile-drawer {
+      display: none;
+      border-top: 1px solid var(--border);
+      background-color: var(--surface);
+      padding: 8px 16px 12px;
+    }
+
+    .mobile-drawer.is-open {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mobile-drawer a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 8px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink);
+      border-radius: var(--radius-sm);
+    }
+
+    .mobile-drawer a:hover {
+      background-color: var(--surface-2);
+    }
+
+    .btn-header {
+      padding: 0 12px;
+      font-size: 13px;
+    }
+
+    @media (min-width: 780px) {
+      .desktop-nav {
+        display: flex;
+      }
+      .mobile-menu-btn,
+      .mobile-drawer {
+        display: none !important;
+      }
+      .btn-header {
+        padding: 0 16px;
+        font-size: 14px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .wordmark-tagline {
+        display: none;
+      }
+    }
+
+    .icon-sun { display: none; }
+    .icon-moon { display: block; }
+    [data-theme="night"] .icon-sun { display: block; }
+    [data-theme="night"] .icon-moon { display: none; }
+
+    /* ============================================================
+       Persistent Dismissible Top Notice Strip
+       ============================================================ */
+    .top-notice {
+      background-color: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .top-notice[hidden] {
+      display: none;
+    }
+
+    .top-notice-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .top-notice-text {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .top-notice-dismiss {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      margin: -8px -12px -8px 0;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    .top-notice-dismiss:hover {
+      color: var(--ink);
+      background-color: var(--surface);
+    }
+
+    /* ============================================================
+       Page Title Block
+       ============================================================ */
+    .page-head {
+      padding: 34px 0 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-head-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .page-head h1 {
+      font-size: clamp(28px, 4.4vw, 36px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .page-intro {
+      margin-top: 10px;
+      max-width: 68ch;
+      color: var(--muted);
+    }
+
+    .disclaimer-note {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* ============================================================
+       Mobile TOC Dropdown + Desktop Sticky Sidebar Layout
+       ============================================================ */
+    .legal-shell {
+      padding: 28px 0 16px;
+    }
+
+    .mobile-toc {
+      margin-bottom: 20px;
+    }
+
+    .mobile-toc label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .mobile-toc select {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--ink);
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+
+    .legal-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .toc-sidebar {
+      display: none;
+    }
+
+    @media (min-width: 820px) {
+      .mobile-toc {
+        display: none;
+      }
+      .legal-layout {
+        grid-template-columns: 230px minmax(0, 1fr);
+        gap: 32px;
+      }
+      .toc-sidebar {
+        display: block;
+        position: sticky;
+        top: calc(var(--header-h) + 20px);
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 14px;
+        box-shadow: var(--shadow-xs);
+      }
+    }
+
+    .toc-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 0 10px 8px;
+    }
+
+    .toc-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toc-link {
+      display: flex;
+      align-items: center;
+      min-height: 38px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--muted);
+      border-left: 2px solid transparent;
+      transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .toc-link:hover {
+      color: var(--ink);
+      background-color: var(--surface-2);
+    }
+
+    .toc-link[aria-current="true"] {
+      color: var(--teal-text);
+      font-weight: 700;
+      background-color: var(--teal-soft);
+      border-left-color: var(--teal);
+    }
+
+    /* ============================================================
+       Policy Sections
+       ============================================================ */
+    .policy-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .policy-section {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow-xs);
+      scroll-margin-top: calc(var(--header-h) + 20px);
+    }
+
+    .policy-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .policy-section h2 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+
+    .anchor-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      margin: -10px -10px -10px 0;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      flex-shrink: 0;
+      transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .anchor-btn:hover {
+      color: var(--teal-text);
+      background-color: var(--teal-soft);
+      border-color: var(--border);
+    }
+
+    .policy-section p {
+      max-width: 70ch;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .policy-section p:last-child {
+      margin-bottom: 0;
+    }
+
+    .policy-list {
+      margin: 8px 0 10px 20px;
+      max-width: 68ch;
+      display: grid;
+      gap: 6px;
+      color: var(--ink);
+    }
+
+    .policy-list li {
+      padding-left: 2px;
+    }
+
+    .inline-mail {
+      color: var(--teal-text);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .copy-mail-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface-2);
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .copy-mail-btn:hover {
+      border-color: var(--teal);
+      color: var(--teal-text);
+    }
+
+    .contact-actions {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ============================================================
+       Bottom CTA Band
+       ============================================================ */
+    .bottom-cta-section {
+      padding: 28px 0 24px;
+    }
+
+    .bottom-cta {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .bottom-cta h2 {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .bottom-cta p {
+      margin-top: 4px;
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+
+    /* ============================================================
+       Footer (Identical Links & Structure to index.html)
+       ============================================================ */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 26px 0 40px;
+      margin-top: 16px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--muted);
+      font-weight: 500;
+      transition: color 0.16s ease;
+    }
+
+    .footer-links a:hover {
+      color: var(--ink);
+    }
+
+    .footer-mail {
+      color: var(--teal-text);
+      font-weight: 500;
+      border: none;
+      padding: 0;
+      background: transparent;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* ============================================================
+       Reusable Notice System (window.OmniNotice)
+       ============================================================ */
+    .omni-notice-stack {
+      position: fixed;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      left: 16px;
+      right: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+
+    @media (min-width: 780px) {
+      .omni-notice-stack {
+        left: auto;
+        right: 20px;
+        bottom: auto;
+        top: calc(var(--header-h) + 14px);
+        width: 380px;
+      }
+    }
+
+    .omni-notice {
+      pointer-events: auto;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 10px 10px 14px;
+      border-radius: var(--radius);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      color: var(--ink);
+      box-shadow: 0 8px 24px rgba(15, 30, 46, 0.14);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      touch-action: pan-x;
+    }
+
+    @media (min-width: 780px) {
+      .omni-notice {
+        transform: translateX(14px);
+      }
+    }
+
+    .omni-notice.is-visible {
+      opacity: 1;
+      transform: translate(0, 0);
+    }
+
+    .omni-notice.is-leaving {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    @media (min-width: 780px) {
+      .omni-notice.is-leaving {
+        transform: translateX(14px);
+      }
+    }
+
+    .omni-notice--info { border-left-color: var(--info-border); background-color: var(--surface); }
+    .omni-notice--success { border-left-color: var(--success-border); background-color: var(--surface); }
+    .omni-notice--warning { border-left-color: var(--warning-border); background-color: var(--surface); }
+    .omni-notice--error { border-left-color: var(--error-border); background-color: var(--surface); }
+
+    .omni-notice-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      margin-top: 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .omni-notice--info .omni-notice-icon { background-color: var(--info-bg); color: var(--info-border); }
+    .omni-notice--success .omni-notice-icon { background-color: var(--success-bg); color: var(--success-border); }
+    .omni-notice--warning .omni-notice-icon { background-color: var(--warning-bg); color: var(--warning-border); }
+    .omni-notice--error .omni-notice-icon { background-color: var(--error-bg); color: var(--error-border); }
+
+    .omni-notice-body {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 0;
+      font-size: 14px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .omni-notice-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 8px;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .omni-notice-close:hover {
+      background-color: var(--surface-2);
+      color: var(--ink);
+    }
+
+    /* ============================================================
+       Reduced Motion & Print Styles
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        transition-duration: 0.001ms !important;
+        animation-duration: 0.001ms !important;
+      }
+      .omni-notice,
+      .omni-notice.is-visible,
+      .omni-notice.is-leaving {
+        transform: none !important;
+      }
+    }
+
+    @media print {
+      :root, [data-theme="night"] {
+        --bg: #ffffff;
+        --surface: #ffffff;
+        --surface-2: #ffffff;
+        --border: #cccccc;
+        --ink: #000000;
+        --muted: #333333;
+        --teal-text: #000000;
+      }
+      body {
+        background: #ffffff;
+        color: #000000;
+      }
+      .site-header,
+      .top-notice,
+      .toc-sidebar,
+      .mobile-toc,
+      .anchor-btn,
+      .copy-mail-btn,
+      .omni-notice-stack,
+      #themeToggle,
+      #menuToggle,
+      .bottom-cta-section {
+        display: none !important;
+      }
+      .policy-section {
+        border: 1px solid #cccccc;
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="wordmark" aria-label="OmniQR Live Home">
+        <span>OmniQR Live</span>
+        <span class="wordmark-tagline">• Every Scan, Safely Connected.</span>
+      </a>
+
+      <div class="header-right">
+        <nav class="desktop-nav" aria-label="Primary Navigation">
+          <a class="link-plain" href="login.html">Owner Login</a>
+          <a class="link-plain" href="dashboard.html">Dashboard</a>
+        </nav>
+
+        <a class="btn btn-primary btn-header" href="activate.html">Activate My Free Tag</a>
+
+        <button
+          type="button"
+          class="icon-btn"
+          id="themeToggle"
+          aria-label="Toggle Night and Day theme"
+          title="Toggle theme"
+        >
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn mobile-menu-btn"
+          id="menuToggle"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="mobileDrawer"
+        >
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile Navigation">
+      <a href="login.html">Owner Login</a>
+      <a href="dashboard.html">Dashboard</a>
+    </nav>
+  </header>
+
+  <!-- ==================== PERSISTENT TOP NOTICE STRIP ==================== -->
+  <div class="top-notice" id="topPolicyNotice" role="region" aria-label="Policy update notice">
+    <div class="container top-notice-inner">
+      <div class="top-notice-text">
+        <span>Policies are updated from time to time. Last updated [DATE].</span>
+      </div>
+      <button
+        type="button"
+        class="top-notice-dismiss"
+        id="dismissTopNotice"
+        aria-label="Dismiss policy update notice"
+        title="Dismiss"
+      >
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+  </div>
+
+  <main>
+    <!-- ==================== PAGE TITLE BLOCK ==================== -->
+    <section class="page-head" aria-labelledby="legalTitle">
+      <div class="container">
+        <div class="page-head-meta">
+          <span class="pill-subtle">SafeLane</span>
+          <span>Last updated: [DATE]</span>
+        </div>
+        <h1 id="legalTitle">Legal &amp; Privacy</h1>
+        <p class="page-intro">
+          Plain-language details on how OmniQR Live protects owner privacy, routes masked scan alerts, prevents spam, and handles account access.
+        </p>
+        <p class="disclaimer-note">
+          This page is a plain-language summary and does not replace advice from a qualified lawyer.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== TOC + POLICY SECTIONS ==================== -->
+    <section class="legal-shell" aria-label="Legal documents">
+      <div class="container">
+        <!-- Mobile collapsible TOC dropdown -->
+        <div class="mobile-toc">
+          <label for="mobileTocSelect">On this page</label>
+          <select id="mobileTocSelect">
+            <option value="#privacy-policy">Privacy Policy</option>
+            <option value="#masked-relay">Masked Relay Disclosure</option>
+            <option value="#cooldown">10-Minute Anti-Spam Cooldown</option>
+            <option value="#email-otp">Email OTP and Session Terms</option>
+            <option value="#acceptable-use">Acceptable Use</option>
+            <option value="#founding-year">Founding 1-Year Free Terms</option>
+            <option value="#bulk-orders">Bulk Orders</option>
+            <option value="#contact-grievance">Contact / Grievance</option>
+          </select>
+        </div>
+
+        <div class="legal-layout">
+          <!-- Desktop sticky TOC sidebar -->
+          <aside class="toc-sidebar" aria-label="Table of contents">
+            <div class="toc-title">On this page</div>
+            <ul class="toc-list" id="desktopTocList">
+              <li><a class="toc-link" href="#privacy-policy" aria-current="true">Privacy Policy</a></li>
+              <li><a class="toc-link" href="#masked-relay">Masked Relay Disclosure</a></li>
+              <li><a class="toc-link" href="#cooldown">10-Minute Anti-Spam Cooldown</a></li>
+              <li><a class="toc-link" href="#email-otp">Email OTP &amp; Sessions</a></li>
+              <li><a class="toc-link" href="#acceptable-use">Acceptable Use</a></li>
+              <li><a class="toc-link" href="#founding-year">Founding 1-Year Free</a></li>
+              <li><a class="toc-link" href="#bulk-orders">Bulk Orders</a></li>
+              <li><a class="toc-link" href="#contact-grievance">Contact / Grievance</a></li>
+            </ul>
+          </aside>
+
+          <!-- Main policy articles -->
+          <div class="policy-sections">
+            <!-- Privacy Policy -->
+            <article class="policy-section" id="privacy-policy">
+              <div class="policy-header">
+                <h2>Privacy Policy</h2>
+                <button type="button" class="anchor-btn" data-anchor="#privacy-policy" aria-label="Copy link to Privacy Policy" title="Copy section link">#</button>
+              </div>
+              <p>We keep data collection minimal so your tag can work without exposing your identity.</p>
+              <ul class="policy-list">
+                <li><strong>What we collect:</strong> your email address for owner login, tag activation details, and scan/alert metadata recorded with IST timestamps.</li>
+                <li><strong>What we never expose:</strong> your personal phone number is never shown on public scan pages.</li>
+                <li><strong>Why we use it:</strong> to verify tag ownership, deliver masked alerts, enforce anti-spam limits, and maintain audit records.</li>
+                <li><strong>Retention:</strong> records are kept only as long as needed to run your active tags, support requests, or basic security logs.</li>
+              </ul>
+              <p>
+                You can request deletion of your account data at any time by emailing
+                <a class="inline-mail" href="mailto:anmol21mol@gmail.com">anmol21mol@gmail.com</a>.
+              </p>
+            </article>
+
+            <!-- Masked Relay Disclosure -->
+            <article class="policy-section" id="masked-relay">
+              <div class="policy-header">
+                <h2>Masked Relay Disclosure</h2>
+                <button type="button" class="anchor-btn" data-anchor="#masked-relay" aria-label="Copy link to Masked Relay Disclosure" title="Copy section link">#</button>
+              </div>
+              <p>
+                Scanners never see the owner&rsquo;s phone number or email address. When someone scans a tag, alerts are routed through a masked channel so your contact details stay private.
+              </p>
+              <p>
+                Optional GPS location pins are attached only if the person scanning explicitly chooses to share them during that alert.
+              </p>
+            </article>
+
+            <!-- 10-Minute Anti-Spam Cooldown -->
+            <article class="policy-section" id="cooldown">
+              <div class="policy-header">
+                <h2>10-Minute Anti-Spam Cooldown</h2>
+                <button type="button" class="anchor-btn" data-anchor="#cooldown" aria-label="Copy link to 10-Minute Anti-Spam Cooldown" title="Copy section link">#</button>
+              </div>
+              <p>
+                After one alert is sent for a tag, additional alerts for that same tag are rate-limited for 10 minutes. This cooldown protects owners from repeated scans, notification floods, and pranks.
+              </p>
+            </article>
+
+            <!-- Email OTP and Session Terms -->
+            <article class="policy-section" id="email-otp">
+              <div class="policy-header">
+                <h2>Email OTP and Session Terms</h2>
+                <button type="button" class="anchor-btn" data-anchor="#email-otp" aria-label="Copy link to Email OTP and Session Terms" title="Copy section link">#</button>
+              </div>
+              <p>
+                Owner sign-in uses Email OTP only&mdash;no passwords are stored. Verification codes are 6-digit one-time codes that expire shortly after issuance [CONFIRM expiry window in deployment notes].
+              </p>
+              <p>
+                Dashboard sessions are time-limited. Please log out when using shared or public devices.
+              </p>
+            </article>
+
+            <!-- Acceptable Use -->
+            <article class="policy-section" id="acceptable-use">
+              <div class="policy-header">
+                <h2>Acceptable Use</h2>
+                <button type="button" class="anchor-btn" data-anchor="#acceptable-use" aria-label="Copy link to Acceptable Use" title="Copy section link">#</button>
+              </div>
+              <p>
+                OmniQR Live may only be used for lawful item recovery, vehicle parking coordination, and family safety alerts. Harassment, automated scanning, impersonation, or sending false emergency alerts is not allowed.
+              </p>
+            </article>
+
+            <!-- Founding 1-Year Free Terms -->
+            <article class="policy-section" id="founding-year">
+              <div class="policy-header">
+                <h2>Founding 1-Year Free Terms</h2>
+                <button type="button" class="anchor-btn" data-anchor="#founding-year" aria-label="Copy link to Founding 1-Year Free Terms" title="Copy section link">#</button>
+              </div>
+              <p>
+                Eligible tags activated under the Founding 1-Year Free offer include core masked relay and owner console access for one year. After the free year, ongoing annual renewal is planned at <strong>₹[PRICE]/year</strong> (placeholder until published).
+              </p>
+            </article>
+
+            <!-- Bulk Orders -->
+            <article class="policy-section" id="bulk-orders">
+              <div class="policy-header">
+                <h2>Bulk Orders</h2>
+                <button type="button" class="anchor-btn" data-anchor="#bulk-orders" aria-label="Copy link to Bulk Orders" title="Copy section link">#</button>
+              </div>
+              <p>
+                For schools, residential societies, vehicle fleets, and pet clinics looking for multi-tag rollouts, write to
+                <a class="inline-mail" href="mailto:anmol21mol@gmail.com?subject=OmniQR%20Live%20Bulk%20Order%20Enquiry">anmol21mol@gmail.com</a>
+                with the subject &ldquo;OmniQR Live Bulk Order Enquiry&rdquo;.
+              </p>
+            </article>
+
+            <!-- Contact / Grievance -->
+            <article class="policy-section" id="contact-grievance">
+              <div class="policy-header">
+                <h2>Contact / Grievance</h2>
+                <button type="button" class="anchor-btn" data-anchor="#contact-grievance" aria-label="Copy link to Contact and Grievance" title="Copy section link">#</button>
+              </div>
+              <p>
+                For privacy questions, deletion requests, or abuse grievances, contact
+                <a class="inline-mail" href="mailto:anmol21mol@gmail.com">anmol21mol@gmail.com</a>.
+              </p>
+              <p>Based in Raipur, India.</p>
+              <div class="contact-actions">
+                <button type="button" class="copy-mail-btn" id="copyEmailBtn" data-email="anmol21mol@gmail.com">
+                  Copy email address
+                </button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BOTTOM CTA BAND ==================== -->
+    <section class="bottom-cta-section" aria-label="Contact call to action">
+      <div class="container">
+        <div class="bottom-cta">
+          <div>
+            <h2>Questions? Write to us.</h2>
+            <p>Reach out for privacy clarifications, support, or bulk tag enquiries.</p>
+          </div>
+          <a class="btn btn-primary" href="mailto:anmol21mol@gmail.com">Email anmol21mol@gmail.com</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-links">
+        <a href="index.html#faq">FAQ</a>
+        <a href="legal.html" aria-current="page">Legal</a>
+        <a href="mailto:anmol21mol@gmail.com?subject=OmniQR%20Live%20Bulk%20Order%20Enquiry">Bulk Order</a>
+      </div>
+      <a class="footer-mail" href="mailto:anmol21mol@gmail.com">anmol21mol@gmail.com</a>
+    </div>
+  </footer>
+
+  <!-- ==================== REUSABLE NOTICE SYSTEM + PAGE JS ==================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      var THEME_KEY = "omniqr_theme";
+      var NOTICE_DISMISSED_KEY = "omniqr_legal_notice_dismissed";
+      var MAX_NOTICES = 3;
+      var AUTO_DISMISS_MS = 4000;
+
+      var root = document.documentElement;
+      var stackEl = null;
+
+      var ICONS = {
+        info: "i",
+        success: "✓",
+        warning: "!",
+        error: "×"
+      };
+
+      function prefersReducedMotion() {
+        return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      }
+
+      function ensureStack() {
+        if (stackEl && stackEl.isConnected) return stackEl;
+        stackEl = document.createElement("div");
+        stackEl.className = "omni-notice-stack";
+        stackEl.setAttribute("aria-label", "Notifications");
+        document.body.appendChild(stackEl);
+        return stackEl;
+      }
+
+      function dismissNotice(el) {
+        if (!el || el.dataset.dismissing === "true") return;
+        el.dataset.dismissing = "true";
+        if (el._timer) {
+          clearTimeout(el._timer);
+          el._timer = null;
+        }
+        if (prefersReducedMotion()) {
+          el.remove();
+          return;
+        }
+        el.classList.remove("is-visible");
+        el.classList.add("is-leaving");
+        setTimeout(function () {
+          if (el.isConnected) el.remove();
+        }, 240);
+      }
+
+      function showNotice(message, type, options) {
+        if (!message) return null;
+        var kind = (type === "success" || type === "warning" || type === "error") ? type : "info";
+        var opts = options || {};
+        var duration = typeof opts.duration === "number" ? opts.duration : AUTO_DISMISS_MS;
+        var stack = ensureStack();
+
+        // Collapse duplicate messages currently visible
+        var existing = stack.querySelectorAll(".omni-notice");
+        for (var i = 0; i < existing.length; i++) {
+          var item = existing[i];
+          var textNode = item.querySelector(".omni-notice-body");
+          if (textNode && textNode.textContent === String(message) && item.dataset.type === kind) {
+            if (item._timer) clearTimeout(item._timer);
+            if (duration > 0) {
+              item._timer = setTimeout(function () { dismissNotice(item); }, duration);
+            }
+            return item;
+          }
+        }
+
+        // Enforce max 3 stacked notices
+        while (stack.children.length >= MAX_NOTICES) {
+          stack.removeChild(stack.firstElementChild);
+        }
+
+        var notice = document.createElement("div");
+        notice.className = "omni-notice omni-notice--" + kind;
+        notice.dataset.type = kind;
+        notice.setAttribute("role", kind === "error" ? "alert" : "status");
+        notice.setAttribute("aria-live", "polite");
+
+        var icon = document.createElement("span");
+        icon.className = "omni-notice-icon";
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = ICONS[kind] || "i";
+
+        var body = document.createElement("div");
+        body.className = "omni-notice-body";
+        body.textContent = String(message);
+
+        var closeBtn = document.createElement("button");
+        closeBtn.type = "button";
+        closeBtn.className = "omni-notice-close";
+        closeBtn.setAttribute("aria-label", "Dismiss notification");
+        closeBtn.innerHTML = "&times;";
+        closeBtn.addEventListener("click", function () {
+          dismissNotice(notice);
+        });
+
+        notice.appendChild(icon);
+        notice.appendChild(body);
+        notice.appendChild(closeBtn);
+
+        function scheduleDismiss() {
+          if (duration <= 0) return;
+          if (notice._timer) clearTimeout(notice._timer);
+          notice._timer = setTimeout(function () {
+            dismissNotice(notice);
+          }, duration);
+        }
+
+        function pauseDismiss() {
+          if (notice._timer) {
+            clearTimeout(notice._timer);
+            notice._timer = null;
+          }
+        }
+
+        notice.addEventListener("mouseenter", pauseDismiss);
+        notice.addEventListener("mouseleave", scheduleDismiss);
+        notice.addEventListener("focusin", pauseDismiss);
+        notice.addEventListener("focusout", scheduleDismiss);
+
+        // Touch swipe-to-dismiss
+        var startX = 0;
+        var currentDx = 0;
+        notice.addEventListener("touchstart", function (e) {
+          pauseDismiss();
+          startX = e.touches[0].clientX;
+          currentDx = 0;
+        }, { passive: true });
+
+        notice.addEventListener("touchmove", function (e) {
+          currentDx = e.touches[0].clientX - startX;
+          if (!prefersReducedMotion()) {
+            notice.style.transform = "translateX(" + currentDx + "px)";
+            notice.style.opacity = String(Math.max(0.25, 1 - Math.abs(currentDx) / 180));
+          }
+        }, { passive: true });
+
+        notice.addEventListener("touchend", function () {
+          if (Math.abs(currentDx) > 72) {
+            dismissNotice(notice);
+          } else {
+            notice.style.transform = "";
+            notice.style.opacity = "";
+            scheduleDismiss();
+          }
+        });
+
+        stack.appendChild(notice);
+
+        if (prefersReducedMotion()) {
+          notice.classList.add("is-visible");
+        } else {
+          requestAnimationFrame(function () {
+            notice.classList.add("is-visible");
+          });
+        }
+
+        scheduleDismiss();
+        return notice;
+      }
+
+      // Expose reusable notice API for login.html and dashboard.html
+      window.OmniNotice = {
+        show: showNotice,
+        dismiss: dismissNotice
+      };
+
+      // Theme toggle (persists in omniqr_theme)
+      var themeBtn = document.getElementById("themeToggle");
+      if (themeBtn) {
+        themeBtn.addEventListener("click", function () {
+          var isNight = root.getAttribute("data-theme") === "night";
+          if (isNight) {
+            root.removeAttribute("data-theme");
+            try { localStorage.setItem(THEME_KEY, "day"); } catch (e) {}
+            showNotice("Theme switched to Day mode", "info");
+          } else {
+            root.setAttribute("data-theme", "night");
+            try { localStorage.setItem(THEME_KEY, "night"); } catch (e) {}
+            showNotice("Theme switched to Night mode", "info");
+          }
+        });
+      }
+
+      // Mobile header drawer toggle
+      var menuBtn = document.getElementById("menuToggle");
+      var drawer = document.getElementById("mobileDrawer");
+      if (menuBtn && drawer) {
+        menuBtn.addEventListener("click", function () {
+          var isOpen = drawer.classList.toggle("is-open");
+          menuBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        });
+      }
+
+      // Persistent dismissible top policy notice
+      var topNotice = document.getElementById("topPolicyNotice");
+      var dismissTopBtn = document.getElementById("dismissTopNotice");
+      try {
+        if (localStorage.getItem(NOTICE_DISMISSED_KEY) === "1" && topNotice) {
+          topNotice.hidden = true;
+        }
+      } catch (e) {}
+
+      if (dismissTopBtn && topNotice) {
+        dismissTopBtn.addEventListener("click", function () {
+          topNotice.hidden = true;
+          try { localStorage.setItem(NOTICE_DISMISSED_KEY, "1"); } catch (e) {}
+        });
+      }
+
+      // Copy helper with clipboard fallback
+      function copyText(text, onSuccess) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(onSuccess, function () {
+            fallbackCopy(text, onSuccess);
+          });
+        } else {
+          fallbackCopy(text, onSuccess);
+        }
+      }
+
+      function fallbackCopy(text, onSuccess) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        onSuccess();
+      }
+
+      // Section anchor copy buttons
+      var anchorBtns = document.querySelectorAll(".anchor-btn[data-anchor]");
+      for (var i = 0; i < anchorBtns.length; i++) {
+        anchorBtns[i].addEventListener("click", function () {
+          var hash = this.getAttribute("data-anchor");
+          var url = window.location.origin && window.location.origin !== "null"
+            ? window.location.origin + window.location.pathname + hash
+            : hash;
+          if (history && history.replaceState) {
+            try { history.replaceState(null, "", hash); } catch (e) {}
+          }
+          copyText(url, function () {
+            showNotice("Link copied", "success");
+          });
+        });
+      }
+
+      // Email copy button
+      var copyEmailBtn = document.getElementById("copyEmailBtn");
+      if (copyEmailBtn) {
+        copyEmailBtn.addEventListener("click", function () {
+          var email = copyEmailBtn.getAttribute("data-email") || "anmol21mol@gmail.com";
+          copyText(email, function () {
+            showNotice("Email address copied", "success");
+          });
+        });
+      }
+
+      // Mobile TOC select navigation
+      var mobileSelect = document.getElementById("mobileTocSelect");
+      var sections = document.querySelectorAll(".policy-section[id]");
+      var tocLinks = document.querySelectorAll("#desktopTocList .toc-link");
+
+      if (mobileSelect) {
+        mobileSelect.addEventListener("change", function () {
+          var targetId = mobileSelect.value;
+          var targetEl = document.querySelector(targetId);
+          if (targetEl) {
+            targetEl.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
+          }
+        });
+      }
+
+      function setActiveSection(id) {
+        for (var i = 0; i < tocLinks.length; i++) {
+          var href = tocLinks[i].getAttribute("href");
+          tocLinks[i].setAttribute("aria-current", href === "#" + id ? "true" : "false");
+        }
+        if (mobileSelect && mobileSelect.value !== "#" + id) {
+          mobileSelect.value = "#" + id;
+        }
+      }
+
+      // Scroll-spy via IntersectionObserver
+      if ("IntersectionObserver" in window && sections.length) {
+        var observer = new IntersectionObserver(function (entries) {
+          var visible = [];
+          for (var i = 0; i < entries.length; i++) {
+            if (entries[i].isIntersecting) visible.push(entries[i]);
+          }
+          if (visible.length) {
+            visible.sort(function (a, b) {
+              return a.boundingClientRect.top - b.boundingClientRect.top;
+            });
+            setActiveSection(visible[0].target.id);
+          }
+        }, {
+          rootMargin: "-96px 0px -65% 0px",
+          threshold: [0, 0.25]
+        });
+
+        for (var s = 0; s < sections.length; s++) {
+          observer.observe(sections[s]);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

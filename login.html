@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Login — OmniQR Live</title>
+  <meta name="description" content="Sign in to OmniQR Live with a one-time 6-digit Email OTP. No password required." />
+  <meta name="theme-color" id="themeColorMeta" content="#f6f3ec" />
+  <script src="config.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      try {
+        var cfg = window.OMNI_CONFIG || {};
+        var key = cfg.THEME_KEY || cfg.themeKey || "omniqr_theme";
+        var isNight = localStorage.getItem(key) === "night";
+        if (isNight) {
+          document.documentElement.setAttribute("data-theme", "night");
+          var meta = document.getElementById("themeColorMeta");
+          if (meta) meta.setAttribute("content", "#070f1a");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       FAMILY BASE Design Tokens (Day default / Night via data-theme)
+       ============================================================ */
+    :root {
+      --bg: #f6f3ec;
+      --surface: #fffdf9;
+      --surface-2: #efeae0;
+      --border: #ddd6c9;
+      --ink: #0f1e2e;
+      --muted: #516273;
+      --teal: #0f766e;
+      --teal-hover: #0d665f;
+      --teal-text: #0f766e;
+      --teal-soft: rgba(15, 118, 110, 0.09);
+      --on-teal: #ffffff;
+      --danger: #b91c1c;
+      --warning: #b45309;
+      --success: #15803d;
+      --radius: 12px;
+      --radius-sm: 11px;
+      --max-w: 980px;
+      --header-bg: rgba(246, 243, 236, 0.92);
+      --shadow-xs: 0 1px 2px rgba(15, 30, 46, 0.05);
+    }
+
+    [data-theme="night"] {
+      --bg: #070f1a;
+      --surface: #0e1b2d;
+      --surface-2: #13233a;
+      --border: #20324b;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --teal: #14b8a6;
+      --teal-hover: #2dd4bf;
+      --teal-text: #5eead4;
+      --teal-soft: rgba(20, 184, 166, 0.14);
+      --on-teal: #042f2e;
+      --danger: #f87171;
+      --warning: #fbbf24;
+      --success: #4ade80;
+      --header-bg: rgba(7, 15, 26, 0.9);
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { overflow-x: hidden; }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; }
+    button { cursor: pointer; }
+
+    :focus-visible {
+      outline: 2px solid var(--teal-text);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* ============================================================
+       Shared Sticky Header (Single-line)
+       ============================================================ */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: var(--header-bg);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 64px;
+    }
+
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-height: 44px;
+    }
+
+    .wordmark-tagline {
+      font-weight: 500;
+      color: var(--teal-text);
+      font-size: 13px;
+    }
+
+    @media (max-width: 640px) {
+      .wordmark-tagline { display: none; }
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .link-plain {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .link-plain:hover { color: var(--ink); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: background-color 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--teal);
+      color: var(--on-teal);
+    }
+
+    .btn-primary:hover:not(:disabled) { background-color: var(--teal-hover); }
+
+    .btn-secondary {
+      background-color: var(--surface-2);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) { border-color: var(--teal); }
+
+    .btn-header {
+      padding: 0 12px;
+      font-size: 13px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--ink);
+    }
+
+    .icon-btn:hover { background-color: var(--surface-2); }
+    .icon-sun { display: none; }
+    .icon-moon { display: block; }
+    [data-theme="night"] .icon-sun { display: block; }
+    [data-theme="night"] .icon-moon { display: none; }
+
+    /* ============================================================
+       Login Card Layout
+       ============================================================ */
+    .login-main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 16px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 22px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .auth-head {
+      margin-bottom: 20px;
+    }
+
+    .auth-kicker-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pill-subtle {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background-color: var(--surface-2);
+      color: var(--muted);
+    }
+
+    .auth-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .auth-sub {
+      margin-top: 6px;
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+
+    .field-group {
+      margin-bottom: 16px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .input-control {
+      width: 100%;
+      min-height: 48px;
+      padding: 0 14px;
+      font-size: 16px;
+      color: var(--ink);
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.16s ease;
+    }
+
+    .input-control:focus {
+      outline: none;
+      border-color: var(--teal);
+    }
+
+    .otp-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .otp-box {
+      width: 100%;
+      height: 52px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .otp-box:focus {
+      outline: none;
+      border-color: var(--teal);
+    }
+
+    .field-error {
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--danger);
+      min-height: 18px;
+    }
+
+    .status-banner {
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface-2);
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
+    .status-banner[data-tone="error"] { border-color: var(--danger); color: var(--danger); }
+    .status-banner[data-tone="warning"] { border-color: var(--warning); color: var(--warning); }
+    .status-banner[data-tone="success"] { border-color: var(--success); color: var(--success); }
+
+    .stack-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .otp-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      font-size: 13.5px;
+    }
+
+    .link-btn {
+      background: transparent;
+      border: none;
+      color: var(--teal-text);
+      font-weight: 600;
+      font-size: 13.5px;
+      min-height: 44px;
+      padding: 0 4px;
+      display: inline-flex;
+      align-items: center;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .link-btn:disabled {
+      color: var(--muted);
+      text-decoration: none;
+      cursor: not-allowed;
+    }
+
+    .session-box {
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .session-email {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--teal-text);
+      word-break: break-word;
+      margin-top: 4px;
+    }
+
+    .auth-footer-link {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .auth-footer-link a {
+      color: var(--teal-text);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .future-slot {
+      margin-top: 12px;
+    }
+
+    .future-slot[hidden] { display: none; }
+
+    /* ============================================================
+       Notice Toast System (Fallback if window.OmniNotice missing)
+       ============================================================ */
+    .omni-notice-stack {
+      position: fixed;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      left: 16px;
+      right: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+
+    @media (min-width: 780px) {
+      .omni-notice-stack {
+        left: auto;
+        right: 20px;
+        bottom: auto;
+        top: 78px;
+        width: 360px;
+      }
+    }
+
+    .omni-notice {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 48px;
+      padding: 0 6px 0 14px;
+      border-radius: var(--radius);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      color: var(--ink);
+      font-size: 14px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .omni-notice.is-visible { opacity: 1; transform: translate(0, 0); }
+    .omni-notice--info { border-left-color: var(--teal); }
+    .omni-notice--success { border-left-color: var(--success); }
+    .omni-notice--warning { border-left-color: var(--warning); }
+    .omni-notice--error { border-left-color: var(--danger); }
+
+    .omni-notice-close {
+      width: 44px;
+      height: 44px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 18px;
+    }
+
+    /* ============================================================
+       Shared Footer
+       ============================================================ */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 22px 0 32px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a:hover { color: var(--ink); }
+
+    .footer-mail {
+      color: var(--teal-text);
+      font-weight: 500;
+      border: none;
+      background: transparent;
+      padding: 0;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.001ms !important;
+        animation-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ==================== HEADER ==================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="wordmark">
+        <span>OmniQR Live</span>
+        <span class="wordmark-tagline">&bull; Every Scan, Safely Connected.</span>
+      </a>
+      <div class="header-right">
+        <a class="link-plain" href="dashboard.html">Dashboard</a>
+        <a class="btn btn-primary btn-header" href="activate.html">Activate Tag</a>
+        <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle Night and Day theme" title="Toggle theme">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== LOGIN CARD ==================== -->
+  <main class="login-main">
+    <section class="auth-card" aria-labelledby="loginTitle">
+      <div class="auth-head">
+        <div class="auth-kicker-row">
+          <span class="pill-subtle">SafeLane</span>
+          <span class="pill-subtle">Email OTP</span>
+        </div>
+        <h1 class="auth-title" id="loginTitle">Owner Login</h1>
+        <p class="auth-sub">No password. We email you a 6-digit code.</p>
+      </div>
+
+      <div id="liveStatus" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+      <!-- Existing Session View -->
+      <div id="sessionView" hidden>
+        <div class="session-box">
+          <div class="field-label" style="margin-bottom:0;">Signed in as</div>
+          <div class="session-email" id="sessionEmailText"></div>
+        </div>
+        <div class="stack-actions">
+          <button type="button" class="btn btn-primary" id="continueDashboardBtn">Continue to Dashboard</button>
+          <button type="button" class="btn btn-secondary" id="switchAccountBtn">Use a different account</button>
+        </div>
+      </div>
+
+      <!-- Step 1: Email -->
+      <form id="emailForm" novalidate>
+        <div class="field-group">
+          <label class="field-label" for="emailInput">Email address</label>
+          <input
+            class="input-control"
+            id="emailInput"
+            name="email"
+            type="email"
+            autocomplete="email"
+            placeholder="you@example.com"
+            required
+          />
+          <div class="field-error" id="emailError" role="alert" aria-live="polite"></div>
+        </div>
+        <div class="stack-actions">
+          <button type="submit" class="btn btn-primary" id="sendCodeBtn">Send Code</button>
+        </div>
+      </form>
+
+      <!-- Step 2: 6-Digit OTP -->
+      <form id="otpForm" novalidate hidden>
+        <div class="field-group">
+          <label class="field-label" for="otp0">6-digit code sent to <span id="otpEmailLabel"></span></label>
+          <div class="otp-grid" role="group" aria-label="6-digit one-time code">
+            <input class="otp-box" id="otp0" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="1" aria-label="Digit 1" />
+            <input class="otp-box" id="otp1" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 2" />
+            <input class="otp-box" id="otp2" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 3" />
+            <input class="otp-box" id="otp3" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 4" />
+            <input class="otp-box" id="otp4" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 5" />
+            <input class="otp-box" id="otp5" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 6" />
+          </div>
+          <div class="field-error" id="otpError" role="alert" aria-live="polite"></div>
+        </div>
+
+        <div class="stack-actions">
+          <button type="submit" class="btn btn-primary" id="verifyBtn">Verify &amp; Continue</button>
+        </div>
+
+        <div class="otp-meta-row">
+          <button type="button" class="link-btn" id="resendBtn" disabled>Resend in 30s</button>
+          <button type="button" class="link-btn" id="changeEmailBtn">Change email</button>
+        </div>
+      </form>
+
+      <!-- Future Flagged Slot (Disabled & Hidden by default) -->
+      <div class="future-slot" id="whatsappSlot" hidden>
+        <button type="button" class="btn btn-secondary" style="width:100%;" disabled aria-disabled="true">
+          Sign in with WhatsApp code &bull; Coming soon
+        </button>
+      </div>
+
+      <div class="auth-footer-link">
+        <a href="activate.html">Have a new tag? Activate it</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="index.html#faq">FAQ</a>
+        <a href="legal.html">Legal</a>
+      </div>
+      <a class="footer-mail" href="mailto:anmol21mol@gmail.com">anmol21mol@gmail.com</a>
+    </div>
+  </footer>
+
+  <!-- ==================== PAGE LOGIC ==================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      var cfg = window.OMNI_CONFIG || {};
+      var TOKEN_KEY = cfg.SESSION_TOKEN_KEY || "omniqr_session_token";
+      var EMAIL_KEY = cfg.SESSION_EMAIL_KEY || "omniqr_session_email";
+      var THEME_KEY = cfg.THEME_KEY || cfg.themeKey || "omniqr_theme";
+      var FEATURES = cfg.FEATURES || {};
+
+      var ERROR_TEXT = {
+        INVALID_OTP: "That code did not match. Please check your email and try again.",
+        OTP_EXPIRED: "That code has expired. Request a new 6-digit code.",
+        RATE_LIMITED: "Too many attempts right now. Wait a moment and try again.",
+        NETWORK: "Connection issue. Check your network and try again.",
+        SERVER: "Unable to complete sign-in right now. Please try again."
+      };
+
+      // Notice fallback matching window.OmniNotice.show(message, type)
+      if (!window.OmniNotice || typeof window.OmniNotice.show !== "function") {
+        var stack = null;
+        window.OmniNotice = {
+          show: function (message, type) {
+            if (!message) return;
+            var tone = (type === "success" || type === "warning" || type === "error") ? type : "info";
+            if (!stack || !stack.isConnected) {
+              stack = document.createElement("div");
+              stack.className = "omni-notice-stack";
+              document.body.appendChild(stack);
+            }
+            var item = document.createElement("div");
+            item.className = "omni-notice omni-notice--" + tone;
+            item.setAttribute("role", tone === "error" ? "alert" : "status");
+            var span = document.createElement("span");
+            span.textContent = String(message);
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "omni-notice-close";
+            btn.setAttribute("aria-label", "Dismiss notice");
+            btn.innerHTML = "&times;";
+            btn.addEventListener("click", function () { item.remove(); });
+            item.appendChild(span);
+            item.appendChild(btn);
+            stack.appendChild(item);
+            requestAnimationFrame(function () { item.classList.add("is-visible"); });
+            setTimeout(function () { if (item.isConnected) item.remove(); }, 4000);
+          }
+        };
+      }
+
+      // Theme toggle + meta sync
+      var root = document.documentElement;
+      var themeBtn = document.getElementById("themeToggle");
+      var themeMeta = document.getElementById("themeColorMeta");
+      function syncThemeColor(isNight) {
+        if (themeMeta) themeMeta.setAttribute("content", isNight ? "#070f1a" : "#f6f3ec");
+      }
+      if (themeBtn) {
+        themeBtn.addEventListener("click", function () {
+          var isNight = root.getAttribute("data-theme") === "night";
+          if (isNight) {
+            root.removeAttribute("data-theme");
+            syncThemeColor(false);
+            try { localStorage.setItem(THEME_KEY, "day"); } catch (e) {}
+          } else {
+            root.setAttribute("data-theme", "night");
+            syncThemeColor(true);
+            try { localStorage.setItem(THEME_KEY, "night"); } catch (e) {}
+          }
+        });
+      }
+
+      // Feature flag slot
+      if (FEATURES.whatsappSmsChannels) {
+        var waSlot = document.getElementById("whatsappSlot");
+        if (waSlot) waSlot.hidden = false;
+      }
+
+      // Safe ?next= same-origin relative path guard
+      function getSafeNextUrl() {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var next = (params.get("next") || "").trim();
+          if (!next) return "dashboard.html";
+          if (next.startsWith("/") && !next.startsWith("//")) return next;
+          if (/^[a-zA-Z0-9._-]+(\.html)?([?#].*)?$/.test(next)) return next;
+        } catch (e) {}
+        return "dashboard.html";
+      }
+
+      // Safe 12s API wrapper fallback
+      async function callApi(action, payload) {
+        if (typeof cfg.api === "function") {
+          return cfg.api(action, payload);
+        }
+        var url = cfg.API_URL;
+        if (!url) return { ok: false, code: "NETWORK", message: ERROR_TEXT.NETWORK };
+        var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, 12000) : null;
+        try {
+          var body = Object.assign({}, payload || {}, { action: action });
+          var res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(body),
+            signal: controller ? controller.signal : undefined
+          });
+          var text = await res.text();
+          var json = JSON.parse(text);
+          return json && typeof json === "object" ? json : { ok: false, code: "SERVER", message: ERROR_TEXT.SERVER };
+        } catch (err) {
+          return { ok: false, code: "NETWORK", message: ERROR_TEXT.NETWORK };
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      }
+
+      // DOM elements
+      var sessionView = document.getElementById("sessionView");
+      var sessionEmailText = document.getElementById("sessionEmailText");
+      var continueDashboardBtn = document.getElementById("continueDashboardBtn");
+      var switchAccountBtn = document.getElementById("switchAccountBtn");
+
+      var emailForm = document.getElementById("emailForm");
+      var emailInput = document.getElementById("emailInput");
+      var emailError = document.getElementById("emailError");
+      var sendCodeBtn = document.getElementById("sendCodeBtn");
+
+      var otpForm = document.getElementById("otpForm");
+      var otpEmailLabel = document.getElementById("otpEmailLabel");
+      var otpBoxes = Array.prototype.slice.call(document.querySelectorAll(".otp-box"));
+      var otpError = document.getElementById("otpError");
+      var verifyBtn = document.getElementById("verifyBtn");
+      var resendBtn = document.getElementById("resendBtn");
+      var changeEmailBtn = document.getElementById("changeEmailBtn");
+      var liveStatus = document.getElementById("liveStatus");
+
+      var currentEmail = "";
+      var sendingOtp = false;
+      var verifyingOtp = false;
+      var resendTimer = null;
+      var resendLeft = 0;
+
+      function setBanner(msg, tone) {
+        if (!liveStatus) return;
+        if (!msg) {
+          liveStatus.hidden = true;
+          liveStatus.textContent = "";
+          liveStatus.removeAttribute("data-tone");
+          return;
+        }
+        liveStatus.hidden = false;
+        liveStatus.textContent = msg;
+        if (tone) liveStatus.setAttribute("data-tone", tone);
+        else liveStatus.removeAttribute("data-tone");
+      }
+
+      function mapError(code) {
+        return ERROR_TEXT[code] || ERROR_TEXT.SERVER;
+      }
+
+      function startResendCooldown(seconds) {
+        clearInterval(resendTimer);
+        resendLeft = seconds;
+        resendBtn.disabled = true;
+        resendBtn.textContent = "Resend in " + resendLeft + "s";
+        resendTimer = setInterval(function () {
+          resendLeft -= 1;
+          if (resendLeft <= 0) {
+            clearInterval(resendTimer);
+            resendBtn.disabled = false;
+            resendBtn.textContent = "Resend code";
+          } else {
+            resendBtn.textContent = "Resend in " + resendLeft + "s";
+          }
+        }, 1000);
+      }
+
+      function clearOtpBoxes() {
+        otpBoxes.forEach(function (box) { box.value = ""; });
+        otpError.textContent = "";
+      }
+
+      function getOtpValue() {
+        return otpBoxes.map(function (b) { return b.value.replace(/\D/g, ""); }).join("");
+      }
+
+      function goToStep1() {
+        clearInterval(resendTimer);
+        otpForm.hidden = true;
+        emailForm.hidden = false;
+        clearOtpBoxes();
+        setBanner("", "");
+        emailInput.focus();
+      }
+
+      function goToStep2(email) {
+        currentEmail = email;
+        otpEmailLabel.textContent = email;
+        emailForm.hidden = true;
+        otpForm.hidden = false;
+        clearOtpBoxes();
+        setBanner("Code sent. Check your inbox and spam folder.", "info");
+        startResendCooldown(30);
+        if (otpBoxes[0]) otpBoxes[0].focus();
+      }
+
+      function checkExistingSession() {
+        var token = "";
+        var email = "";
+        try {
+          token = (localStorage.getItem(TOKEN_KEY) || "").trim();
+          email = (localStorage.getItem(EMAIL_KEY) || "").trim();
+        } catch (e) {}
+
+        if (token) {
+          sessionEmailText.textContent = email || "Owner account";
+          sessionView.hidden = false;
+          emailForm.hidden = true;
+          otpForm.hidden = true;
+          return true;
+        }
+        sessionView.hidden = true;
+        emailForm.hidden = false;
+        return false;
+      }
+
+      continueDashboardBtn.addEventListener("click", function () {
+        window.location.href = getSafeNextUrl();
+      });
+
+      switchAccountBtn.addEventListener("click", function () {
+        try {
+          localStorage.removeItem(TOKEN_KEY);
+          localStorage.removeItem(EMAIL_KEY);
+        } catch (e) {}
+        sessionView.hidden = true;
+        goToStep1();
+        window.OmniNotice.show("Previous session cleared.", "info");
+      });
+
+      async function requestOtp(email, isResend) {
+        if (sendingOtp) return;
+        sendingOtp = true;
+        sendCodeBtn.disabled = true;
+        resendBtn.disabled = true;
+        emailError.textContent = "";
+        otpError.textContent = "";
+
+        var res = await callApi("send_otp", { email: email });
+        sendingOtp = false;
+        sendCodeBtn.disabled = false;
+
+        if (res && res.ok) {
+          window.OmniNotice.show("Verification code sent if eligible.", "success");
+          goToStep2(email);
+        } else {
+          var code = (res && res.code) || "SERVER";
+          var friendly = mapError(code);
+          // Neutral wording to avoid email enumeration hints
+          if (code === "SERVER") friendly = "Unable to send code right now. Please try again.";
+          if (otpForm.hidden) {
+            emailError.textContent = friendly;
+          } else {
+            otpError.textContent = friendly;
+            if (resendLeft <= 0) resendBtn.disabled = false;
+          }
+          setBanner(friendly, code === "RATE_LIMITED" ? "warning" : "error");
+          window.OmniNotice.show(friendly, code === "RATE_LIMITED" ? "warning" : "error");
+        }
+      }
+
+      emailForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var normalized = (emailInput.value || "").trim().toLowerCase();
+        emailInput.value = normalized;
+        if (!normalized || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) {
+          emailError.textContent = "Enter a valid email address.";
+          emailInput.focus();
+          return;
+        }
+        requestOtp(normalized, false);
+      });
+
+      resendBtn.addEventListener("click", function () {
+        if (resendLeft > 0 || !currentEmail) return;
+        requestOtp(currentEmail, true);
+      });
+
+      changeEmailBtn.addEventListener("click", function () {
+        goToStep1();
+      });
+
+      // OTP box navigation, paste, and auto-submit
+      otpBoxes.forEach(function (box, idx) {
+        box.addEventListener("input", function () {
+          var digits = box.value.replace(/\D/g, "");
+          if (digits.length > 1) {
+            digits.slice(0, 6 - idx).split("").forEach(function (ch, offset) {
+              if (otpBoxes[idx + offset]) otpBoxes[idx + offset].value = ch;
+            });
+            var nextIdx = Math.min(idx + digits.length, 5);
+            otpBoxes[nextIdx].focus();
+          } else {
+            box.value = digits;
+            if (digits && idx < 5) otpBoxes[idx + 1].focus();
+          }
+          otpError.textContent = "";
+          var code = getOtpValue();
+          if (code.length === 6) verifyOtp(code);
+        });
+
+        box.addEventListener("keydown", function (e) {
+          if (e.key === "Backspace" && !box.value && idx > 0) {
+            otpBoxes[idx - 1].value = "";
+            otpBoxes[idx - 1].focus();
+          }
+        });
+
+        box.addEventListener("paste", function (e) {
+          var clip = (e.clipboardData && e.clipboardData.getData("text")) || "";
+          var digits = clip.replace(/\D/g, "").slice(0, 6);
+          if (!digits) return;
+          e.preventDefault();
+          digits.split("").forEach(function (ch, i) {
+            if (otpBoxes[i]) otpBoxes[i].value = ch;
+          });
+          var focusTarget = otpBoxes[Math.min(digits.length, 5)];
+          if (focusTarget) focusTarget.focus();
+          if (digits.length === 6) verifyOtp(digits);
+        });
+      });
+
+      async function verifyOtp(code) {
+        if (verifyingOtp) return;
+        if (!/^\d{6}$/.test(code)) {
+          otpError.textContent = "Enter all 6 digits.";
+          if (otpBoxes[0]) otpBoxes[0].focus();
+          return;
+        }
+        verifyingOtp = true;
+        verifyBtn.disabled = true;
+        otpError.textContent = "";
+
+        var res = await callApi("verify_otp", { email: currentEmail, otp: code });
+        verifyingOtp = false;
+        verifyBtn.disabled = false;
+
+        if (res && res.ok && res.data && res.data.token) {
+          try {
+            localStorage.setItem(TOKEN_KEY, String(res.data.token));
+            localStorage.setItem(EMAIL_KEY, String((res.data.email || currentEmail).toLowerCase()));
+          } catch (e) {}
+          setBanner("Signed in. Redirecting...", "success");
+          window.OmniNotice.show("Signed in successfully.", "success");
+          window.location.href = getSafeNextUrl();
+        } else {
+          var errCode = (res && res.code) || "SERVER";
+          var msg = mapError(errCode);
+          otpError.textContent = msg;
+          setBanner(msg, errCode === "RATE_LIMITED" ? "warning" : "error");
+          window.OmniNotice.show(msg, errCode === "RATE_LIMITED" ? "warning" : "error");
+          clearOtpBoxes();
+          if (otpBoxes[0]) otpBoxes[0].focus();
+        }
+      }
+
+      otpForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        verifyOtp(getOtpValue());
+      });
+
+      checkExistingSession();
+    })();
+  </script>
+</body>
+</html>

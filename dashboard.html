@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Dashboard — OmniQR Live</title>
+  <meta name="description" content="Manage your OmniQR Live tags, toggle alert status, and inspect masked scan history." />
+  <meta name="theme-color" id="themeColorMeta" content="#f6f3ec" />
+  <script src="config.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      try {
+        var cfg = window.OMNI_CONFIG || {};
+        var key = cfg.SESSION_TOKEN_KEY || "omniqr_session_token";
+        var token = (localStorage.getItem(key) || "").trim();
+        if (!token) {
+          try { sessionStorage.setItem("omniqr_flash_notice", "Session expired. Please sign in again."); } catch (e) {}
+          window.location.replace("login.html?next=dashboard.html");
+          return;
+        }
+        var themeKey = cfg.THEME_KEY || cfg.themeKey || "omniqr_theme";
+        var isNight = localStorage.getItem(themeKey) === "night";
+        if (isNight) {
+          document.documentElement.setAttribute("data-theme", "night");
+          var meta = document.getElementById("themeColorMeta");
+          if (meta) meta.setAttribute("content", "#070f1a");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       FAMILY BASE Design Tokens (Day default / Night via data-theme)
+       ============================================================ */
+    :root {
+      --bg: #f6f3ec;
+      --surface: #fffdf9;
+      --surface-2: #efeae0;
+      --border: #ddd6c9;
+      --ink: #0f1e2e;
+      --muted: #516273;
+      --teal: #0f766e;
+      --teal-hover: #0d665f;
+      --teal-text: #0f766e;
+      --teal-soft: rgba(15, 118, 110, 0.09);
+      --on-teal: #ffffff;
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.12);
+      --danger: #b91c1c;
+      --success: #15803d;
+      --radius: 12px;
+      --radius-sm: 11px;
+      --max-w: 980px;
+      --header-bg: rgba(246, 243, 236, 0.92);
+      --shadow-xs: 0 1px 2px rgba(15, 30, 46, 0.05);
+    }
+
+    [data-theme="night"] {
+      --bg: #070f1a;
+      --surface: #0e1b2d;
+      --surface-2: #13233a;
+      --border: #20324b;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --teal: #14b8a6;
+      --teal-hover: #2dd4bf;
+      --teal-text: #5eead4;
+      --teal-soft: rgba(20, 184, 166, 0.14);
+      --on-teal: #042f2e;
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --danger: #f87171;
+      --success: #4ade80;
+      --header-bg: rgba(7, 15, 26, 0.9);
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { overflow-x: hidden; }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, select { font-family: inherit; }
+    button { cursor: pointer; }
+
+    :focus-visible {
+      outline: 2px solid var(--teal-text);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* ============================================================
+       Shared Sticky Header (Single-line)
+       ============================================================ */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: var(--header-bg);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 64px;
+    }
+
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      min-height: 44px;
+      flex-shrink: 0;
+    }
+
+    .wordmark-tagline {
+      font-weight: 500;
+      color: var(--teal-text);
+      font-size: 13px;
+    }
+
+    @media (max-width: 720px) {
+      .wordmark-tagline { display: none; }
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .session-email-pill {
+      max-width: 165px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+    }
+
+    @media (max-width: 500px) {
+      .session-email-pill { max-width: 96px; }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: background-color 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+    }
+
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background-color: var(--teal); color: var(--on-teal); }
+    .btn-primary:hover:not(:disabled) { background-color: var(--teal-hover); }
+
+    .btn-secondary {
+      background-color: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) { border-color: var(--teal); }
+    .btn-sm { min-height: 44px; padding: 0 12px; font-size: 13px; }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover { background-color: var(--surface-2); }
+    .icon-sun { display: none; }
+    .icon-moon { display: block; }
+    [data-theme="night"] .icon-sun { display: block; }
+    [data-theme="night"] .icon-moon { display: none; }
+
+    /* ============================================================
+       Dashboard Sections
+       ============================================================ */
+    .dash-main {
+      flex: 1;
+      padding: 28px 0 48px;
+    }
+
+    .dash-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .dash-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .dash-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .pill-subtle {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background-color: var(--surface-2);
+      color: var(--muted);
+    }
+
+    /* Summary Row */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    @media (max-width: 640px) {
+      .summary-grid { grid-template-columns: 1fr; }
+    }
+
+    .stat-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .stat-label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+    .stat-value { margin-top: 6px; font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
+
+    /* Section Headers */
+    .section-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    /* Inventory Grid */
+    .tags-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    @media (min-width: 640px) {
+      .tags-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (min-width: 920px) {
+      .tags-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .tag-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .tag-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cat-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background-color: var(--teal-soft);
+      color: var(--teal-text);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+    }
+
+    .status-badge--ACTIVE { color: var(--teal-text); background-color: var(--teal-soft); border-color: var(--teal); }
+    .status-badge--PAUSED { color: var(--amber); background-color: var(--amber-soft); border-color: var(--amber); }
+    .status-badge--EXPIRED { color: var(--muted); background-color: var(--surface-2); }
+
+    .tag-name { font-size: 16px; font-weight: 700; }
+    .tag-id { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .switch-btn {
+      position: relative;
+      width: 56px;
+      height: 44px;
+      background: transparent;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .switch-track {
+      width: 46px;
+      height: 26px;
+      border-radius: 999px;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      position: relative;
+      transition: background-color 0.16s ease;
+    }
+
+    .switch-btn[aria-checked="true"] .switch-track {
+      background-color: var(--teal);
+      border-color: var(--teal);
+    }
+
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: var(--surface);
+      transition: transform 0.16s ease;
+    }
+
+    .switch-btn[aria-checked="true"] .switch-track::after {
+      transform: translateX(20px);
+    }
+
+    .switch-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .tag-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag-actions .btn { flex: 1 1 auto; min-height: 44px; padding: 0 10px; font-size: 13px; }
+
+    .renew-slot {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-2);
+      border: 1px dashed var(--border);
+    }
+
+    /* Alert History */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .select-control {
+      min-height: 44px;
+      padding: 0 12px;
+      font-size: 14px;
+      color: var(--ink);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .table-wrap {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow-xs);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    tr:last-child td { border-bottom: none; }
+
+    .mobile-alerts {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (max-width: 760px) {
+      .table-wrap { display: none; }
+      .mobile-alerts { display: flex; }
+    }
+
+    .alert-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13.5px;
+    }
+
+    .alert-meta { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    .delivery-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+    }
+
+    .delivery-chip--Delivered { color: var(--success); border-color: var(--success); }
+    .delivery-chip--Pending { color: var(--amber); border-color: var(--amber); }
+    .delivery-chip--Failed { color: var(--danger); border-color: var(--danger); }
+
+    .gps-link {
+      color: var(--teal-text);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* States & Skeletons */
+    .state-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .state-card h3 { color: var(--ink); font-size: 16px; margin-bottom: 6px; }
+
+    .skeleton {
+      background-color: var(--surface-2);
+      border-radius: 8px;
+      min-height: 22px;
+      animation: pulse 1.3s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+
+    /* Future Slots Grid */
+    .future-grid {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .future-card {
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--border);
+      background-color: var(--surface);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .future-card[hidden] { display: none; }
+    .future-card strong { display: block; color: var(--ink); margin-bottom: 2px; }
+
+    /* Notice Fallback */
+    .omni-notice-stack {
+      position: fixed;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      left: 16px;
+      right: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+
+    @media (min-width: 780px) {
+      .omni-notice-stack {
+        left: auto;
+        right: 20px;
+        bottom: auto;
+        top: 78px;
+        width: 360px;
+      }
+    }
+
+    .omni-notice {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 48px;
+      padding: 0 6px 0 14px;
+      border-radius: var(--radius);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      color: var(--ink);
+      font-size: 14px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .omni-notice.is-visible { opacity: 1; transform: translate(0, 0); }
+    .omni-notice--info { border-left-color: var(--teal); }
+    .omni-notice--success { border-left-color: var(--success); }
+    .omni-notice--warning { border-left-color: var(--amber); }
+    .omni-notice--error { border-left-color: var(--danger); }
+
+    .omni-notice-close {
+      width: 44px;
+      height: 44px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 18px;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 22px 0 32px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .footer-links { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .footer-links a:hover { color: var(--ink); }
+
+    .footer-mail {
+      color: var(--teal-text);
+      font-weight: 500;
+      border: none;
+      background: transparent;
+      padding: 0;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.001ms !important;
+        animation-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ==================== HEADER ==================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="wordmark">
+        <span>OmniQR Live</span>
+        <span class="wordmark-tagline">&bull; Every Scan, Safely Connected.</span>
+      </a>
+      <div class="header-right">
+        <span class="session-email-pill" id="headerEmail" title=""></span>
+        <button type="button" class="btn btn-secondary btn-sm" id="logoutBtn">Logout</button>
+        <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle Night and Day theme" title="Toggle theme">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN ==================== -->
+  <main class="dash-main">
+    <div class="container">
+      <div class="dash-top">
+        <div class="dash-title-row">
+          <h1 class="dash-title">Owner Dashboard</h1>
+          <span class="pill-subtle">SafeLane</span>
+        </div>
+        <a class="btn btn-primary btn-sm" href="activate.html">Add another tag</a>
+      </div>
+
+      <!-- Summary Row -->
+      <section class="summary-grid" aria-label="Summary metrics">
+        <div class="stat-card">
+          <div class="stat-label">Active tags</div>
+          <div class="stat-value" id="statActive"><div class="skeleton"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Paused tags</div>
+          <div class="stat-value" id="statPaused"><div class="skeleton"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Alerts in last 7 days</div>
+          <div class="stat-value" id="statAlerts7d"><div class="skeleton"></div></div>
+        </div>
+      </section>
+
+      <!-- Tag Inventory -->
+      <section aria-labelledby="inventoryHeading">
+        <div class="section-bar">
+          <h2 class="section-title" id="inventoryHeading">Your tags</h2>
+        </div>
+        <div id="tagsContainer" class="tags-grid" aria-live="polite"></div>
+      </section>
+
+      <!-- Alert History -->
+      <section aria-labelledby="alertsHeading">
+        <div class="section-bar">
+          <h2 class="section-title" id="alertsHeading">Alert history</h2>
+          <div class="filter-bar" style="margin-bottom:0;">
+            <select class="select-control" id="tagFilter" aria-label="Filter alerts by tag">
+              <option value="">All tags</option>
+            </select>
+            <select class="select-control" id="limitFilter" aria-label="Alerts per page">
+              <option value="10" selected>10</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="alertsHost" aria-live="polite"></div>
+
+        <div style="margin-top:14px;display:flex;justify-content:center;">
+          <button type="button" class="btn btn-secondary" id="loadMoreBtn" hidden>Load more</button>
+        </div>
+      </section>
+
+      <!-- Flagged Future Slots -->
+      <section class="future-grid" aria-label="Upcoming features">
+        <div class="future-card" id="slotFamily" hidden><strong>Family members</strong>Coming soon</div>
+        <div class="future-card" id="slotQr" hidden><strong>Download/print QR</strong>Coming soon</div>
+        <div class="future-card" id="slotChannels" hidden><strong>Notification channels (WhatsApp/SMS)</strong>Coming soon</div>
+        <div class="future-card" id="slotBilling" hidden><strong>Plan &amp; billing</strong>Coming soon</div>
+        <div class="future-card" id="slotAnalytics" hidden><strong>Alert analytics</strong>Coming soon</div>
+        <div class="future-card" id="slotLang" hidden><strong>Language switch</strong>Coming soon</div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="index.html#faq">FAQ</a>
+        <a href="legal.html">Legal</a>
+      </div>
+      <a class="footer-mail" href="mailto:anmol21mol@gmail.com">anmol21mol@gmail.com</a>
+    </div>
+  </footer>
+
+  <!-- ==================== DASHBOARD LOGIC ==================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      var cfg = window.OMNI_CONFIG || {};
+      var TOKEN_KEY = cfg.SESSION_TOKEN_KEY || "omniqr_session_token";
+      var EMAIL_KEY = cfg.SESSION_EMAIL_KEY || "omniqr_session_email";
+      var THEME_KEY = cfg.THEME_KEY || cfg.themeKey || "omniqr_theme";
+      var FEATURES = cfg.FEATURES || {};
+
+      var VALID_TAG_STATUS = { ACTIVE: 1, PAUSED: 1, EXPIRED: 1 };
+      var VALID_DELIVERY = { Delivered: 1, Pending: 1, Failed: 1 };
+
+      var ERROR_COPY = {
+        SESSION_EXPIRED: "Session expired. Please sign in again.",
+        RATE_LIMITED: "Too many requests. Wait a moment and retry.",
+        NETWORK: "Network timeout. Check your connection and retry.",
+        SERVER: "Could not load dashboard right now."
+      };
+
+      // Notice fallback
+      if (!window.OmniNotice || typeof window.OmniNotice.show !== "function") {
+        var stack = null;
+        window.OmniNotice = {
+          show: function (message, type) {
+            if (!message) return;
+            var tone = (type === "success" || type === "warning" || type === "error") ? type : "info";
+            if (!stack || !stack.isConnected) {
+              stack = document.createElement("div");
+              stack.className = "omni-notice-stack";
+              document.body.appendChild(stack);
+            }
+            var item = document.createElement("div");
+            item.className = "omni-notice omni-notice--" + tone;
+            item.setAttribute("role", tone === "error" ? "alert" : "status");
+            var span = document.createElement("span");
+            span.textContent = String(message);
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "omni-notice-close";
+            btn.setAttribute("aria-label", "Dismiss notice");
+            btn.innerHTML = "&times;";
+            btn.addEventListener("click", function () { item.remove(); });
+            item.appendChild(span);
+            item.appendChild(btn);
+            stack.appendChild(item);
+            requestAnimationFrame(function () { item.classList.add("is-visible"); });
+            setTimeout(function () { if (item.isConnected) item.remove(); }, 4000);
+          }
+        };
+      }
+
+      // Flash notice from pre-render session gate
+      try {
+        var flash = sessionStorage.getItem("omniqr_flash_notice");
+        if (flash) {
+          sessionStorage.removeItem("omniqr_flash_notice");
+          window.OmniNotice.show(flash, "warning");
+        }
+      } catch (e) {}
+
+      // Theme sync
+      var root = document.documentElement;
+      var themeBtn = document.getElementById("themeToggle");
+      var themeMeta = document.getElementById("themeColorMeta");
+      function syncThemeColor(isNight) {
+        if (themeMeta) themeMeta.setAttribute("content", isNight ? "#070f1a" : "#f6f3ec");
+      }
+      if (themeBtn) {
+        themeBtn.addEventListener("click", function () {
+          var isNight = root.getAttribute("data-theme") === "night";
+          if (isNight) {
+            root.removeAttribute("data-theme");
+            syncThemeColor(false);
+            try { localStorage.setItem(THEME_KEY, "day"); } catch (e) {}
+          } else {
+            root.setAttribute("data-theme", "night");
+            syncThemeColor(true);
+            try { localStorage.setItem(THEME_KEY, "night"); } catch (e) {}
+          }
+        });
+      }
+
+      // Feature slots
+      var slotMap = [
+        ["familyTeam", "slotFamily"],
+        ["qrDownloadPrint", "slotQr"],
+        ["whatsappSmsChannels", "slotChannels"],
+        ["planBilling", "slotBilling"],
+        ["alertAnalytics", "slotAnalytics"],
+        ["hindiSwitch", "slotLang"]
+      ];
+      slotMap.forEach(function (pair) {
+        if (FEATURES[pair[0]]) {
+          var el = document.getElementById(pair[1]);
+          if (el) el.hidden = false;
+        }
+      });
+
+      function getToken() {
+        try { return (localStorage.getItem(TOKEN_KEY) || "").trim(); } catch (e) { return ""; }
+      }
+
+      function clearSessionAndRedirect(noticeMsg) {
+        try {
+          localStorage.removeItem(TOKEN_KEY);
+          localStorage.removeItem(EMAIL_KEY);
+          if (noticeMsg) sessionStorage.setItem("omniqr_flash_notice", noticeMsg);
+        } catch (e) {}
+        window.location.replace("login.html?next=dashboard.html");
+      }
+
+      async function callApi(action, payload) {
+        var token = getToken();
+        if (!token) {
+          clearSessionAndRedirect(ERROR_COPY.SESSION_EXPIRED);
+          return { ok: false, code: "SESSION_EXPIRED" };
+        }
+        var body = Object.assign({}, payload || {}, { action: action, token: token });
+        var res;
+        if (typeof cfg.api === "function") {
+          res = await cfg.api(action, body);
+        } else {
+          if (!cfg.API_URL) return { ok: false, code: "NETWORK" };
+          var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+          var timer = controller ? setTimeout(function () { controller.abort(); }, 12000) : null;
+          try {
+            var r = await fetch(cfg.API_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify(body),
+              signal: controller ? controller.signal : undefined
+            });
+            var text = await r.text();
+            res = JSON.parse(text);
+          } catch (err) {
+            res = { ok: false, code: "NETWORK" };
+          } finally {
+            if (timer) clearTimeout(timer);
+          }
+        }
+        if (res && res.code === "SESSION_EXPIRED") {
+          clearSessionAndRedirect(ERROR_COPY.SESSION_EXPIRED);
+          return { ok: false, code: "SESSION_EXPIRED" };
+        }
+        return res || { ok: false, code: "SERVER" };
+      }
+
+      // Header email & logout
+      var headerEmail = document.getElementById("headerEmail");
+      var logoutBtn = document.getElementById("logoutBtn");
+      var storedEmail = "";
+      try { storedEmail = (localStorage.getItem(EMAIL_KEY) || "").trim(); } catch (e) {}
+      headerEmail.textContent = storedEmail || "Owner";
+      headerEmail.title = storedEmail || "Owner";
+
+      logoutBtn.addEventListener("click", async function () {
+        logoutBtn.disabled = true;
+        try { await callApi("logout", {}); } catch (e) {}
+        clearSessionAndRedirect("");
+      });
+
+      // State
+      var tags = [];
+      var alerts = [];
+      var alertsOffset = 0;
+      var pendingSwitches = {};
+      var pollTimer = null;
+
+      var statActive = document.getElementById("statActive");
+      var statPaused = document.getElementById("statPaused");
+      var statAlerts7d = document.getElementById("statAlerts7d");
+      var tagsContainer = document.getElementById("tagsContainer");
+      var tagFilter = document.getElementById("tagFilter");
+      var limitFilter = document.getElementById("limitFilter");
+      var alertsHost = document.getElementById("alertsHost");
+      var loadMoreBtn = document.getElementById("loadMoreBtn");
+
+      function formatIst(value) {
+        if (!value) return "—";
+        var d = new Date(value);
+        if (isNaN(d.getTime())) return "—";
+        try {
+          return new Intl.DateTimeFormat("en-IN", {
+            timeZone: "Asia/Kolkata",
+            dateStyle: "medium",
+            timeStyle: "short"
+          }).format(d);
+        } catch (e) {
+          return d.toISOString();
+        }
+      }
+
+      function isSafeHttpsUrl(url) {
+        if (typeof url !== "string") return false;
+        var trimmed = url.trim();
+        return /^https:\/\/[^\s<>"]+$/i.test(trimmed);
+      }
+
+      function renderSummary(summary) {
+        var s = summary || {};
+        var activeCount = typeof s.active_tags === "number" ? s.active_tags : tags.filter(function (t) { return t.status === "ACTIVE"; }).length;
+        var pausedCount = typeof s.paused_tags === "number" ? s.paused_tags : tags.filter(function (t) { return t.status === "PAUSED"; }).length;
+        var alerts7d = typeof s.alerts_7d === "number" ? s.alerts_7d : 0;
+        statActive.textContent = String(activeCount);
+        statPaused.textContent = String(pausedCount);
+        statAlerts7d.textContent = String(alerts7d);
+      }
+
+      function syncTagFilterOptions() {
+        var current = tagFilter.value;
+        tagFilter.textContent = "";
+        var allOpt = document.createElement("option");
+        allOpt.value = "";
+        allOpt.textContent = "All tags";
+        tagFilter.appendChild(allOpt);
+        tags.forEach(function (t) {
+          var opt = document.createElement("option");
+          opt.value = t.tag_id;
+          opt.textContent = t.tag_id;
+          tagFilter.appendChild(opt);
+        });
+        if (current) tagFilter.value = current;
+      }
+
+      function renderTags() {
+        tagsContainer.textContent = "";
+        if (!tags.length) {
+          var empty = document.createElement("div");
+          empty.className = "state-card";
+          empty.style.gridColumn = "1 / -1";
+          var h = document.createElement("h3");
+          h.textContent = "No tags yet";
+          var cta = document.createElement("a");
+          cta.className = "btn btn-primary";
+          cta.href = "activate.html";
+          cta.textContent = "Activate a tag";
+          empty.appendChild(h);
+          empty.appendChild(cta);
+          tagsContainer.appendChild(empty);
+          return;
+        }
+
+        tags.forEach(function (tag) {
+          var tagId = String(tag.tag_id || "");
+          var catCode = String(tag.category || "TAG");
+          var catName = String(tag.category_name || tag.label || catCode);
+          var status = VALID_TAG_STATUS[tag.status] ? tag.status : "PAUSED";
+
+          var card = document.createElement("article");
+          card.className = "tag-card";
+
+          var top = document.createElement("div");
+          top.className = "tag-top";
+          var catEl = document.createElement("span");
+          catEl.className = "cat-badge";
+          catEl.textContent = catCode;
+          var statusEl = document.createElement("span");
+          statusEl.className = "status-badge status-badge--" + status;
+          statusEl.textContent = status;
+          top.appendChild(catEl);
+          top.appendChild(statusEl);
+
+          var nameEl = document.createElement("div");
+          nameEl.className = "tag-name";
+          nameEl.textContent = catName;
+
+          var idEl = document.createElement("div");
+          idEl.className = "tag-id";
+          idEl.textContent = tagId;
+
+          var swRow = document.createElement("div");
+          swRow.className = "switch-row";
+          var swLabel = document.createElement("span");
+          swLabel.style.fontSize = "13px";
+          swLabel.style.fontWeight = "600";
+          swLabel.textContent = status === "ACTIVE" ? "Alerts active" : (status === "PAUSED" ? "Alerts paused" : "Expired");
+
+          var swBtn = document.createElement("button");
+          swBtn.type = "button";
+          swBtn.className = "switch-btn";
+          swBtn.setAttribute("role", "switch");
+          swBtn.setAttribute("aria-checked", status === "ACTIVE" ? "true" : "false");
+          swBtn.setAttribute("aria-label", "Toggle alert status for " + tagId);
+          swBtn.disabled = status === "EXPIRED" || Boolean(pendingSwitches[tagId]);
+
+          var track = document.createElement("span");
+          track.className = "switch-track";
+          swBtn.appendChild(track);
+
+          swBtn.addEventListener("click", function () {
+            handleToggleStatus(tagId);
+          });
+
+          swRow.appendChild(swLabel);
+          swRow.appendChild(swBtn);
+
+          var actions = document.createElement("div");
+          actions.className = "tag-actions";
+
+          var previewLink = document.createElement("a");
+          previewLink.className = "btn btn-secondary";
+          previewLink.href = "alert.html?tag=" + encodeURIComponent(tagId);
+          previewLink.textContent = "Preview alert page";
+
+          var viewAlertsBtn = document.createElement("button");
+          viewAlertsBtn.type = "button";
+          viewAlertsBtn.className = "btn btn-secondary";
+          viewAlertsBtn.textContent = "View alerts";
+          viewAlertsBtn.addEventListener("click", function () {
+            tagFilter.value = tagId;
+            loadAlerts(false);
+            alertsHost.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+
+          actions.appendChild(previewLink);
+          actions.appendChild(viewAlertsBtn);
+
+          card.appendChild(top);
+          card.appendChild(nameEl);
+          card.appendChild(idEl);
+          card.appendChild(swRow);
+          card.appendChild(actions);
+
+          if (status === "EXPIRED") {
+            var renew = document.createElement("div");
+            renew.className = "renew-slot";
+            renew.textContent = "Renew • Coming soon";
+            card.appendChild(renew);
+          }
+
+          tagsContainer.appendChild(card);
+        });
+      }
+
+      async function handleToggleStatus(tagId) {
+        var idx = tags.findIndex(function (t) { return t.tag_id === tagId; });
+        if (idx === -1 || pendingSwitches[tagId]) return;
+        var prevStatus = tags[idx].status;
+        if (prevStatus === "EXPIRED") return;
+
+        var nextStatus = prevStatus === "ACTIVE" ? "PAUSED" : "ACTIVE";
+        pendingSwitches[tagId] = true;
+        tags[idx].status = nextStatus;
+        renderTags();
+        renderSummary();
+
+        var res = await callApi("toggle_status", { tag_id: tagId, status: nextStatus });
+        delete pendingSwitches[tagId];
+
+        if (res && res.ok) {
+          window.OmniNotice.show(tagId + " is now " + nextStatus + ".", "success");
+          renderTags();
+        } else {
+          tags[idx].status = prevStatus;
+          renderTags();
+          renderSummary();
+          window.OmniNotice.show("Could not update tag status. Reverted.", "error");
+        }
+      }
+
+      function renderAlerts() {
+        alertsHost.textContent = "";
+        if (!alerts.length) {
+          var empty = document.createElement("div");
+          empty.className = "state-card";
+          var h = document.createElement("h3");
+          h.textContent = "No alerts yet. That's good news.";
+          empty.appendChild(h);
+          alertsHost.appendChild(empty);
+          return;
+        }
+
+        // Desktop Table
+        var wrap = document.createElement("div");
+        wrap.className = "table-wrap";
+        var table = document.createElement("table");
+        var thead = document.createElement("thead");
+        var hRow = document.createElement("tr");
+        ["Time (IST)", "Category", "Reason", "Route", "Status", "GPS"].forEach(function (label) {
+          var th = document.createElement("th");
+          th.textContent = label;
+          hRow.appendChild(th);
+        });
+        thead.appendChild(hRow);
+        table.appendChild(thead);
+
+        var tbody = document.createElement("tbody");
+        var mobileList = document.createElement("div");
+        mobileList.className = "mobile-alerts";
+
+        alerts.forEach(function (a) {
+          var ts = formatIst(a.timestamp_ist || a.created_at);
+          var cat = String(a.category || "—");
+          var reason = String(a.reason || "—");
+          var route = String(a.route || "Masked relay");
+          var delivery = VALID_DELIVERY[a.delivery_status] ? a.delivery_status : "Pending";
+          var gps = isSafeHttpsUrl(a.gps_url) ? a.gps_url.trim() : "";
+
+          // Table row
+          var tr = document.createElement("tr");
+          [ts, cat, reason, route].forEach(function (val) {
+            var td = document.createElement("td");
+            td.textContent = val;
+            tr.appendChild(td);
+          });
+
+          var tdStatus = document.createElement("td");
+          var chip = document.createElement("span");
+          chip.className = "delivery-chip delivery-chip--" + delivery;
+          chip.textContent = delivery;
+          tdStatus.appendChild(chip);
+          tr.appendChild(tdStatus);
+
+          var tdGps = document.createElement("td");
+          if (gps) {
+            var link = document.createElement("a");
+            link.className = "gps-link";
+            link.href = gps;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Open map";
+            tdGps.appendChild(link);
+          } else {
+            tdGps.textContent = "—";
+          }
+          tr.appendChild(tdGps);
+          tbody.appendChild(tr);
+
+          // Mobile card
+          var mCard = document.createElement("article");
+          mCard.className = "alert-card";
+          var mMeta = document.createElement("div");
+          mMeta.className = "alert-meta";
+          var mTime = document.createElement("strong");
+          mTime.textContent = ts;
+          var mChip = document.createElement("span");
+          mChip.className = "delivery-chip delivery-chip--" + delivery;
+          mChip.textContent = delivery;
+          mMeta.appendChild(mTime);
+          mMeta.appendChild(mChip);
+
+          var mDetail = document.createElement("div");
+          mDetail.textContent = cat + " • " + reason;
+
+          var mRoute = document.createElement("div");
+          mRoute.style.color = "var(--muted)";
+          mRoute.textContent = "Route: " + route;
+
+          mCard.appendChild(mMeta);
+          mCard.appendChild(mDetail);
+          mCard.appendChild(mRoute);
+
+          if (gps) {
+            var mLink = document.createElement("a");
+            mLink.className = "gps-link";
+            mLink.href = gps;
+            mLink.target = "_blank";
+            mLink.rel = "noopener noreferrer";
+            mLink.textContent = "Open GPS location";
+            mCard.appendChild(mLink);
+          }
+          mobileList.appendChild(mCard);
+        });
+
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+        alertsHost.appendChild(wrap);
+        alertsHost.appendChild(mobileList);
+      }
+
+      function renderSkeletons() {
+        tagsContainer.textContent = "";
+        for (var i = 0; i < 3; i++) {
+          var sk = document.createElement("div");
+          sk.className = "tag-card";
+          var b1 = document.createElement("div"); b1.className = "skeleton";
+          var b2 = document.createElement("div"); b2.className = "skeleton"; b2.style.height = "48px";
+          sk.appendChild(b1); sk.appendChild(b2);
+          tagsContainer.appendChild(sk);
+        }
+        alertsHost.textContent = "";
+        var aSk = document.createElement("div");
+        aSk.className = "state-card";
+        var bar = document.createElement("div");
+        bar.className = "skeleton";
+        aSk.appendChild(bar);
+        alertsHost.appendChild(aSk);
+      }
+
+      function renderErrorState(msg, onRetry) {
+        alertsHost.textContent = "";
+        var card = document.createElement("div");
+        card.className = "state-card";
+        var h = document.createElement("h3");
+        h.textContent = msg || ERROR_COPY.NETWORK;
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-secondary";
+        btn.textContent = "Retry";
+        btn.addEventListener("click", onRetry);
+        card.appendChild(h);
+        card.appendChild(btn);
+        alertsHost.appendChild(card);
+      }
+
+      async function loadDashboard() {
+        renderSkeletons();
+        var res = await callApi("get_dashboard", {});
+        if (!res || !res.ok) {
+          if (res && res.code === "SESSION_EXPIRED") return;
+          var errCard = document.createElement("div");
+          errCard.className = "state-card";
+          errCard.style.gridColumn = "1 / -1";
+          var h = document.createElement("h3");
+          h.textContent = ERROR_COPY[(res && res.code)] || ERROR_COPY.SERVER;
+          var retry = document.createElement("button");
+          retry.type = "button";
+          retry.className = "btn btn-secondary";
+          retry.textContent = "Retry";
+          retry.addEventListener("click", loadDashboard);
+          errCard.appendChild(h);
+          errCard.appendChild(retry);
+          tagsContainer.textContent = "";
+          tagsContainer.appendChild(errCard);
+          return;
+        }
+
+        var data = res.data || {};
+        if (data.email) {
+          headerEmail.textContent = String(data.email);
+          headerEmail.title = String(data.email);
+        }
+        tags = Array.isArray(data.tags) ? data.tags : [];
+        syncTagFilterOptions();
+        renderTags();
+        renderSummary(data.summary);
+        await loadAlerts(false);
+      }
+
+      async function loadAlerts(append) {
+        var limit = parseInt(limitFilter.value, 10) || 10;
+        var tagId = tagFilter.value || "";
+        var offset = append ? alertsOffset : 0;
+
+        var res = await callApi("get_alerts", { tag_id: tagId, limit: limit, offset: offset });
+        if (!res || !res.ok) {
+          if (res && res.code === "SESSION_EXPIRED") return;
+          renderErrorState(ERROR_COPY[(res && res.code)] || ERROR_COPY.SERVER, function () { loadAlerts(append); });
+          return;
+        }
+
+        var data = res.data || {};
+        var batch = Array.isArray(data.alerts) ? data.alerts : [];
+        if (append) {
+          alerts = alerts.concat(batch);
+        } else {
+          alerts = batch;
+        }
+        alertsOffset = alerts.length;
+        loadMoreBtn.hidden = !Boolean(data.has_more);
+        renderAlerts();
+      }
+
+      tagFilter.addEventListener("change", function () { loadAlerts(false); });
+      limitFilter.addEventListener("change", function () { loadAlerts(false); });
+      loadMoreBtn.addEventListener("click", function () { loadAlerts(true); });
+
+      function startPolling() {
+        stopPolling();
+        if (document.visibilityState === "visible") {
+          pollTimer = setInterval(function () {
+            if (document.visibilityState === "visible") {
+              loadAlerts(false);
+            }
+          }, 60000);
+        }
+      }
+
+      function stopPolling() {
+        if (pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+      }
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") {
+          startPolling();
+        } else {
+          stopPolling();
+        }
+      });
+
+      loadDashboard().then(startPolling);
+    })();
+  </script>
+</body>
+</html>

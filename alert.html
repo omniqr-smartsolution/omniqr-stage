@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OmniQR Live — Masked Alert Relay</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --card: #ffffff;
+      --ink: #172026;
+      --muted: #5c6a73;
+      --line: #d9dfd9;
+      --accent: #0f766e;
+      --accent-ink: #ffffff;
+      --warn-bg: #fff7ed;
+      --warn-line: #fdba74;
+      --warn-ink: #9a3412;
+      --err-bg: #fef2f2;
+      --err-line: #fca5a5;
+      --err-ink: #991b1b;
+      --ok-bg: #f0fdf4;
+      --ok-line: #86efac;
+      --ok-ink: #166534;
+    }
+    body.dark {
+      --bg: #0b1117;
+      --card: #121b24;
+      --ink: #e6edf3;
+      --muted: #9fb0bf;
+      --line: #243444;
+      --accent: #14b8a6;
+      --accent-ink: #06201d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 20px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 16px;
+    }
+    .title h1 { margin: 0; font-size: 22px; }
+    .title p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--line); background: var(--card); color: var(--ink);
+      padding: 8px 12px; border-radius: 8px; text-decoration: none; font-size: 13px; cursor: pointer;
+    }
+    .btn-primary {
+      width: 100%; background: var(--accent); color: var(--accent-ink); border: none;
+      padding: 13px 16px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px;
+    }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%; padding: 11px 12px; border-radius: 9px;
+      border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 14px;
+    }
+    textarea { min-height: 84px; resize: vertical; }
+    .meta-row {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      margin-bottom: 14px; font-size: 12px; color: var(--muted);
+    }
+    .pill {
+      border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; background: var(--bg);
+    }
+    .banner {
+      display: none; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; font-size: 13px;
+    }
+    .banner.warn { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); }
+    .banner.err  { background: var(--err-bg);  border: 1px solid var(--err-line);  color: var(--err-ink); }
+    .banner.ok   { background: var(--ok-bg);   border: 1px solid var(--ok-line);   color: var(--ok-ink); }
+    .check-row { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; font-size: 13px; }
+    .check-row input { width: auto; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="title">
+        <h1>Live Alert Relay</h1>
+        <p id="subTitle">Masked Scanner Dispatch • 10-Minute Cooldown</p>
+      </div>
+      <div class="nav">
+        <a class="btn" href="index.html">Hub</a>
+        <a class="btn" href="activate.html">Activate</a>
+        <button class="btn" id="themeBtn" type="button">Night Mode</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="meta-row">
+        <span class="pill" id="tagStatusPill">Status: Checking…</span>
+        <span class="pill" id="contactPatternHint">Alert Route: Owner Direct (मालिक को)</span>
+      </div>
+
+      <div class="banner warn" id="dial112Banner">
+        <strong>Emergency Notice:</strong> For life-threatening situations, call <strong>112</strong> first. Tag relay is supplementary and sends a masked alert to Family + 112 guidance.
+      </div>
+
+      <div class="banner" id="statusBanner" role="status" aria-live="polite"></div>
+
+      <form id="alertForm">
+        <div class="field">
+          <label for="tagInput">Tag ID</label>
+          <input id="tagInput" name="tag" type="text" required placeholder="e.g. OMN-MED-001" />
+        </div>
+
+        <div class="field">
+          <label for="reasonSelect">Alert Reason</label>
+          <select id="reasonSelect" name="reason"></select>
+        </div>
+
+        <div class="field">
+          <label for="routeSelect">Emergency Contact Pattern</label>
+          <select id="routeSelect" name="contactPattern">
+            <option value="OWNER">Owner Direct (मालिक को)</option>
+            <option value="FAMILY">Owner + Family / Guardian (परिवार को)</option>
+            <option value="FAMILY_112">Family + Dial 112 (परिवार + 112)</option>
+          </select>
+        </div>
+
+        <div class="field" id="remarkWrap">
+          <label for="remarkInput">Remark / Situation Note</label>
+          <textarea id="remarkInput" name="remark" placeholder="Optional note (e.g. gate no. 2 ke paas)..."></textarea>
+        </div>
+
+        <div class="check-row">
+          <input id="gpsCheck" type="checkbox" />
+          <label for="gpsCheck" style="margin:0;font-weight:400;">Attach approximate GPS pin if available</label>
+        </div>
+
+        <button class="btn-primary" id="sendBtn" type="submit">Send Masked Alert</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const CFG = window.OmniQRConfig || window.OMNIQR_CONFIG || {};
+      const API_URL = String(CFG.API_URL || "").trim();
+
+      const ALERT_REASONS_LOCKED = Object.freeze({
+        VEH: [
+          { value: "WRONG_PARKING", label: "🚗 Wrong parking / blocking — गलत पार्किंग / रास्ता बंद", route: "OWNER", remarkMode: "optional" },
+          { value: "HELPFUL_ALERT", label: "💡 Helpful alert (lights / window / tyre) — लाइट, शीशा या टायर अलर्ट", route: "OWNER", remarkMode: "optional" },
+          { value: "ACCIDENT_EMERGENCY", label: "🚨 Accident / hit or emergency — एक्सीडेंट, टक्कर या इमरजेंसी", route: "FAMILY_112", remarkMode: "required" },
+          { value: "REMARK_OTHER", label: "💬 Remark / other — अन्य सूचना या रिमार्क", route: "OWNER", remarkMode: "required" }
+        ],
+        KID: [
+          { value: "KID_UNWELL", label: "🤒 Child unwell / needs medical help — बच्चे की तबीयत खराब / मेडिकल मदद", route: "FAMILY_112", remarkMode: "required" },
+          { value: "KID_FOUND_SAFE", label: "✅ Child found safely — बच्चा सुरक्षित मिल गया", route: "FAMILY", remarkMode: "optional" },
+          { value: "KID_LOST_GUARDIAN", label: "🆘 Lost child / needs guardian — बच्चा भटक गया / अभिभावक ज़रूरी", route: "FAMILY_112", remarkMode: "required" },
+          { value: "SCHOOL_DESK", label: "🏫 At school / security desk — स्कूल या सिक्योरिटी डेस्क पर", route: "FAMILY", remarkMode: "optional" }
+        ],
+        MED: [
+          { value: "ELDER_WALK_FALL", label: "🦯 Senior / old-age walk fall or unwell — बुजुर्ग वॉक में गिर गए / अस्वस्थ", route: "FAMILY_112", remarkMode: "required" },
+          { value: "HOSPITAL_SHIFT", label: "🏥 Shifting to hospital / urgent care — अस्पताल ले जा रहे हैं / अर्जेंट केयर", route: "FAMILY_112", remarkMode: "required" },
+          { value: "ALLERGY_MED_CHECK", label: "💊 Allergy / medication check — एलर्जी या दवाई की जाँच", route: "FAMILY", remarkMode: "optional" },
+          { value: "CALL_FAMILY_NOW", label: "📞 Call family / caregiver immediately — परिवार या केयरगिवर को तुरंत कॉल करें", route: "FAMILY_112", remarkMode: "optional" }
+        ],
+        GAT: [
+          { value: "GUEST_DOOR", label: "🚪 Guest / visitor at door — मेहमान या विज़िटर दरवाज़े पर", route: "OWNER", remarkMode: "optional" },
+          { value: "DELIVERY_PARCEL", label: "📦 Delivery / parcel check-in — डिलीवरी या पार्सल चेक-इन", route: "OWNER", remarkMode: "optional" },
+          { value: "SERVICE_STAFF", label: "🔧 Technician / service staff at gate — टेक्नीशियन या सर्विस स्टाफ़ गेट पर", route: "OWNER", remarkMode: "optional" },
+          { value: "URGENT_DOOR", label: "⚠️ Urgent gate / society check — ज़रूरी गेट या सोसाइटी चेक", route: "FAMILY", remarkMode: "required" }
+        ],
+        KEY: [
+          { value: "KEY_FOUND", label: "🔑 Keys found / recovery — चाबियाँ मिल गईं", route: "OWNER", remarkMode: "optional" },
+          { value: "KEY_SECURITY_DESK", label: "🛡️ Left at security / reception desk — सिक्योरिटी या रिसेप्शन डेस्क पर जमा", route: "OWNER", remarkMode: "required" },
+          { value: "KEY_REMARK", label: "💬 Remark / other — अन्य सूचना या रिमार्क", route: "OWNER", remarkMode: "required" }
+        ],
+        BAG: [
+          { value: "BAG_FOUND", label: "🎒 Bag / item found — बैग या सामान मिला", route: "OWNER", remarkMode: "optional" },
+          { value: "BAG_SECURITY_DESK", label: "🏢 Handed to security / lost-and-found — सिक्योरिटी / लॉस्ट-एंड-फाउंड को सौंपा", route: "OWNER", remarkMode: "required" },
+          { value: "BAG_REMARK", label: "💬 Remark / other — अन्य सूचना या रिमार्क", route: "OWNER", remarkMode: "required" }
+        ],
+        PET: [
+          { value: "PET_FOUND_SAFE", label: "🐾 Pet found / safe nearby — पालतू सुरक्षित पास में मिला", route: "OWNER", remarkMode: "optional" },
+          { value: "PET_INJURED", label: "🩹 Pet injured / needs vet help — पालतू घायल / डॉक्टर (Vet) की मदद", route: "FAMILY", remarkMode: "required" },
+          { value: "PET_LOST", label: "🔍 Pet wandering / needs owner — पालतू भटक रहा है / मालिक ज़रूरी", route: "FAMILY", remarkMode: "optional" },
+          { value: "PET_REMARK", label: "💬 Remark / other — अन्य सूचना या रिमार्क", route: "OWNER", remarkMode: "required" }
+        ]
+      });
+
+      const CONTACT_PATTERN_META = Object.freeze({
+        OWNER: { code: "OWNER", label: "Owner Direct (मालिक को)", dial112: false },
+        FAMILY: { code: "FAMILY", label: "Owner + Family / Guardian (परिवार को)", dial112: false },
+        FAMILY_112: { code: "FAMILY_112", label: "Family + Dial 112 (परिवार + 112)", dial112: true }
+      });
+
+      const tagInput = document.getElementById("tagInput");
+      const reasonSelect = document.getElementById("reasonSelect");
+      const routeSelect = document.getElementById("routeSelect");
+      const remarkWrap = document.getElementById("remarkWrap");
+      const remarkInput = document.getElementById("remarkInput");
+      const routeBadge = document.getElementById("contactPatternHint");
+      const dial112Banner = document.getElementById("dial112Banner");
+      const statusBanner = document.getElementById("statusBanner");
+      const tagStatusPill = document.getElementById("tagStatusPill");
+      const sendBtn = document.getElementById("sendBtn");
+      const form = document.getElementById("alertForm");
+
+      let currentCategory = "VEH";
+      let tagPaused = false;
+
+      function showBanner(type, text) {
+        statusBanner.className = "banner " + type;
+        statusBanner.textContent = text;
+        statusBanner.style.display = "block";
+      }
+
+      function detectCategory(rawTag) {
+        const clean = String(rawTag || "").trim().toUpperCase().replace(/[_\s]+/g, "-");
+        const m = clean.match(/^OMN-([A-Z]{3})-\d+$/);
+        return m && ALERT_REASONS_LOCKED[m[1]] ? m[1] : "VEH";
+      }
+
+      function syncAlertControls(categoryCode) {
+        currentCategory = ALERT_REASONS_LOCKED[categoryCode] ? categoryCode : "VEH";
+        const list = ALERT_REASONS_LOCKED[currentCategory];
+
+        reasonSelect.innerHTML = "";
+        list.forEach((opt, idx) => {
+          const el = document.createElement("option");
+          el.value = opt.value;
+          el.textContent = opt.label;
+          if (idx === 0) el.selected = true;
+          reasonSelect.appendChild(el);
+        });
+
+        function applySelectedReasonState() {
+          const chosen = list.find((o) => o.value === reasonSelect.value) || list[0];
+          const pattern = CONTACT_PATTERN_META[chosen.route] || CONTACT_PATTERN_META.OWNER;
+
+          routeSelect.value = pattern.code;
+          routeBadge.textContent = "Alert Route: " + pattern.label;
+          dial112Banner.style.display = pattern.dial112 ? "block" : "none";
+
+          const showRemark = chosen.remarkMode === "required" || currentCategory === "GAT";
+          remarkWrap.style.display = showRemark ? "block" : "none";
+          remarkInput.required = chosen.remarkMode === "required";
+          remarkInput.placeholder =
+            chosen.remarkMode === "required"
+              ? "Zaroori detail likhein (jagah, gate no., ya status)..."
+              : "Optional note (e.g. gate no. 2 ke paas)...";
+        }
+
+        reasonSelect.onchange = applySelectedReasonState;
+        applySelectedReasonState();
+      }
+
+      async function checkTagStatus(tag) {
+        if (!API_URL || !tag) return;
+        try {
+          const res = await fetch(`${API_URL}?tag=${encodeURIComponent(tag)}`);
+          const data = await res.json();
+          const st = String(data.status || (data.found ? "ACTIVE" : "UNKNOWN")).toUpperCase();
+          tagPaused = st === "PAUSED";
+          tagStatusPill.textContent = "Status: " + st;
+          sendBtn.disabled = tagPaused;
+          if (tagPaused) {
+            showBanner("warn", "Owner ne is tag ke alerts PAUSE kiye hue hain.");
+          }
+        } catch (_) {
+          tagStatusPill.textContent = "Status: Unverified";
+        }
+      }
+
+      function getGeo() {
+        return new Promise((resolve) => {
+          if (!document.getElementById("gpsCheck").checked || !navigator.geolocation) return resolve(null);
+          navigator.geolocation.getCurrentPosition(
+            (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+            () => resolve(null),
+            { timeout: 4000 }
+          );
+        });
+      }
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (tagPaused) return showBanner("warn", "Tag PAUSED hai; alert nahi bheja ja sakta.");
+        if (!API_URL) return showBanner("err", "API_URL missing in config.js");
+
+        const tag = String(tagInput.value || "").trim().toUpperCase();
+        const cat = detectCategory(tag);
+        const list = ALERT_REASONS_LOCKED[cat] || ALERT_REASONS_LOCKED.VEH;
+        const chosen = list.find((o) => o.value === reasonSelect.value) || list[0];
+        const remark = String(remarkInput.value || "").trim();
+
+        if (chosen.remarkMode === "required" && !remark) {
+          remarkInput.focus();
+          return showBanner("err", "Is alert ke liye remark likhna zaroori hai.");
+        }
+
+        sendBtn.disabled = true;
+        try {
+          const gps = await getGeo();
+          const payload = {
+            action: "alert",
+            tag,
+            category: cat,
+            reason: chosen.value,
+            contactPattern: routeSelect.value,
+            route: routeSelect.value,
+            remark,
+            gps
+          };
+
+          const res = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+
+          if (data && data.ok) {
+            showBanner("ok", "Masked alert sent! (10-min cooldown active)");
+          } else if (data && data.error === "RATE_LIMITED_10M") {
+            showBanner("warn", "10-minute cooldown active. Kripya thodi der baad try karein.");
+          } else {
+            showBanner("err", (data && data.error) || "Alert send nahi ho paya.");
+          }
+        } catch (err) {
+          showBanner("err", "Network error: " + err.message);
+        } finally {
+          if (!tagPaused) sendBtn.disabled = false;
+        }
+      });
+
+      tagInput.addEventListener("change", () => {
+        const tag = String(tagInput.value || "").trim().toUpperCase();
+        const cat = detectCategory(tag);
+        syncAlertControls(cat);
+        checkTagStatus(tag);
+      });
+
+      document.getElementById("themeBtn").addEventListener("click", () => {
+        document.body.classList.toggle("dark");
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      const initialTag = String(params.get("tag") || "OMN-MED-001").trim().toUpperCase();
+      tagInput.value = initialTag;
+      document.getElementById("subTitle").textContent = `Tag ${initialTag} • Masked Relay`;
+      syncAlertControls(detectCategory(initialTag));
+      checkTagStatus(initialTag);
+    })();
+  </script>
+</body>
+</html>

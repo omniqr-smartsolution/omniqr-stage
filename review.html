@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniQR • EchoPulse — Verified Review</title>
+  <style>
+    :root { --bg:#0b192c; --card:#142842; --border:#243b5a; --accent:#00adb5; --teal:#5eead4; --text:#fff; --muted:#9fb0c7; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+    body { background:var(--bg); color:var(--text); min-height:100vh; display:flex; justify-content:center; padding:20px 14px 48px; }
+    .app { width:100%; max-width:440px; }
+    .top-nav { display:flex; justify-content:space-between; margin-bottom:12px; font-size:12px; }
+    .top-nav a { color:var(--teal); text-decoration:none; font-weight:700; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; }
+    .title { font-size:19px; font-weight:800; }
+    .sub { font-size:12px; color:var(--teal); margin-top:4px; }
+    .chips { display:grid; gap:8px; margin-top:14px; }
+    .chip { text-align:left; padding:11px 12px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12.5px; cursor:pointer; }
+    .chip.active { border-color:var(--teal); background:rgba(0,173,181,.16); }
+    .btn { width:100%; margin-top:14px; padding:12px; border-radius:10px; border:none; background:var(--accent); color:#06131a; font-weight:800; font-size:14px; cursor:pointer; }
+    .msg { margin-top:10px; font-size:12px; color:var(--teal); min-height:18px; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <nav class="top-nav">
+      <a href="index.html">← Hub</a>
+      <a href="card.html?tag=OMN-CRD-001">FolioID Card →</a>
+    </nav>
+    <section class="card">
+      <div class="title" id="bizName">Verified Business</div>
+      <div class="sub" id="tagLabel">OMN-REV-001 • Rating Floor 3.5★</div>
+      <div class="chips" id="presetList"></div>
+      <button class="btn" id="goBtn" type="button">Copy &amp; Open Google Review</button>
+      <div class="msg" id="msg"></div>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script>
+    const CFG = window.OMNIQR_CONFIG;
+    const API_URL = CFG.API_URL;
+    const PRESETS = [
+      { id: "fast_service", rating: 5.0, text: "Quick response and smooth experience. Highly recommended." },
+      { id: "privacy_trust", rating: 5.0, text: "Clean privacy-first system and helpful support team." },
+      { id: "reliable_setup", rating: 4.5, text: "Easy activation and reliable communication." },
+      { id: "steady_scope", rating: 4.0, text: "Good overall service with room for even faster updates." }
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    const rawParam = params.get("tag");
+    const tag = rawParam
+      ? CFG.normalizeTag(rawParam, { expectedCategory: "REV", allowDefaultNumber: false })
+      : "OMN-REV-001";
+    document.getElementById("tagLabel").textContent = tag
+      ? `${tag} • Rating Floor 3.5★`
+      : "Invalid Review Tag";
+
+    let selected = PRESETS[0];
+    let reviewUrl = "";
+    const listEl = document.getElementById("presetList");
+    const msgEl = document.getElementById("msg");
+    const goBtn = document.getElementById("goBtn");
+
+    if (!tag) {
+      goBtn.disabled = true;
+      msgEl.textContent = "Scan a valid review tag (e.g. review.html?tag=OMN-REV-001).";
+    }
+
+    PRESETS.forEach((p, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `chip ${idx === 0 ? "active" : ""}`;
+      btn.textContent = p.text;
+      btn.addEventListener("click", () => {
+        selected = p;
+        document.querySelectorAll(".chip").forEach(el => el.classList.remove("active"));
+        btn.classList.add("active");
+      });
+      listEl.appendChild(btn);
+    });
+
+    if (tag) {
+      (async () => {
+        try {
+          const res = await fetch(`${API_URL}?tag=${encodeURIComponent(tag)}`, { cache: "no-store" });
+          if (!res.ok) return;
+          const d = await res.json();
+          if (d && d.ok !== false && d.found && d.review) {
+            document.getElementById("bizName").textContent = d.review.businessName || "Verified Business";
+            const candidate = d.review.googleReviewUrl || "";
+            reviewUrl = CFG.isSafeHttpsUrl(candidate) ? candidate : "";
+          }
+        } catch (_) {}
+      })();
+    }
+
+    goBtn.addEventListener("click", async () => {
+      if (!tag) return;
+      const rating = Math.max(3.5, selected.rating);
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(selected.text);
+        copied = true;
+      } catch (_) {}
+
+      goBtn.disabled = true;
+      let logged = false;
+      try {
+        const reqId = CFG.makeRequestId("rev");
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "review_log",
+            requestId: reqId,
+            tag,
+            presetId: selected.id,
+            rating,
+            clientInfo: "review_ui_v3"
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          logged = Boolean(data && data.ok === true);
+        }
+      } catch (_) {
+        logged = false;
+      } finally {
+        goBtn.disabled = false;
+      }
+
+      if (logged) {
+        msgEl.textContent = copied ? `Copied (${rating}★) & logged.` : `Logged (${rating}★).`;
+      } else {
+        msgEl.textContent = copied
+          ? `Copied (${rating}★). Logging unavailable right now.`
+          : "Could not log review right now. Please retry.";
+      }
+
+      if (reviewUrl && CFG.isSafeHttpsUrl(reviewUrl)) {
+        window.open(reviewUrl, "_blank", "noopener,noreferrer");
+      } else if (logged) {
+        msgEl.textContent += " No verified HTTPS review link configured.";
+      }
+    });
+  </script>
+</body>
+</html>
